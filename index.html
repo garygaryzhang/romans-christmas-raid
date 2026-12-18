@@ -38,13 +38,13 @@ button:disabled{opacity:.45;cursor:default}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #bar{display:flex;gap:8px;align-items:stretch;background:var(--panel);border:3px solid #4b3787;border-radius:16px;padding:6px 8px;overflow-x:auto}
 .trap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 10px 6px;min-width:88px;background:#1d1438;border:2px solid transparent;line-height:1.15}
-.trap img{width:44px;height:44px}
+.trap img{width:56px;height:56px}
 .trap small{font-size:13px;color:var(--soft);font-weight:500}
 .trap b{color:var(--gold);font-size:14px}
 .trap.sel{border-color:var(--gold);background:#3b2b12}
 #bar .grow{flex:1}
 .dad{display:flex;align-items:center;gap:8px;background:linear-gradient(#e0475d,#b52c45);min-width:150px;position:relative;overflow:hidden}
-.dad img{width:44px;height:44px}
+.dad img{width:56px;height:56px}
 .dad span{text-align:left;line-height:1.15}
 .dad small{display:block;font-weight:500;font-size:13px;opacity:.9}
 .dad .cool{position:absolute;inset:0;background:rgba(20,10,40,.6);transform-origin:left;pointer-events:none}
@@ -69,6 +69,14 @@ button:disabled{opacity:.45;cursor:default}
 #pop[hidden]{display:none}
 #pop b{display:block;margin-bottom:6px}
 #pop button{min-height:38px;padding:4px 10px;font-size:14px}
+#pop{white-space:normal;max-width:min(360px,92%);padding:10px 10px 8px}
+#pop .ph{margin:2px 0 6px;color:var(--gold)}
+#pop .picks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#pop .pk{display:flex;flex-direction:column;align-items:center;width:80px;padding:4px 2px 5px;background:#1d1438;line-height:1.1}
+#pop .pk img{width:48px;height:48px}#pop .pk small{font-size:11px;color:var(--soft);font-weight:500}#pop .pk span{color:var(--gold)}
+#pop .own{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}#pop .own img{width:44px;height:44px}#pop .own b{margin:0;text-align:left}#pop .own small{display:block;color:var(--soft);font-weight:500}
+#pop .prow{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+#pop .px{position:absolute;top:-12px;right:-12px;min-height:32px;width:32px;padding:0;border-radius:50%;background:var(--red)}
 .ic{padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;min-width:44px}
 .ic.off{opacity:.45;background:#1d1438}
 #turn{display:none;position:fixed;inset:0;z-index:9;background:radial-gradient(circle at 50% 30%,#3a2a68,#160f2c);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -77,13 +85,13 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (max-width:760px){body:not(.anyway) #turn{display:flex}}
 @media (prefers-reduced-motion:reduce){.phone{animation:none;transform:rotate(-90deg)}}
-@media (max-width:700px){.trap{min-width:74px;padding:3px 6px}.trap img{width:36px;height:36px}.dad{min-width:120px}#hud{gap:6px}.chip{padding:4px 8px}}
+@media (max-width:700px){.trap{min-width:74px;padding:3px 6px}.trap img{width:44px;height:44px}.dad{min-width:120px}#hud{gap:6px}.chip{padding:4px 8px}}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
 .ic.on{background:var(--gold);color:#3b0c22}
 @media (orientation:landscape) and (max-height:620px){
 #app{grid-template-rows:minmax(0,1fr);grid-template-columns:auto minmax(0,1fr) auto}
 #hud,#bar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;gap:5px;padding:6px 5px;font-size:14px}
-#hud{width:84px}#bar{width:86px}
+#hud{width:84px}#bar{width:104px}
 #hLevel{display:none}
 #hud .chip{text-align:center;padding:4px;white-space:normal}
 .cookies{justify-content:center;font-size:15px}
@@ -91,9 +99,9 @@ button:disabled{opacity:.45;cursor:default}
 #hud button,#bar button{min-height:36px;padding:3px 6px}
 .ic{min-width:0}
 #bNext{order:-1;font-size:14px}
-.trap{flex-direction:row;gap:4px;min-width:0;justify-content:center}
-.trap img{width:30px;height:30px}.trap small{display:none}
-.dad{min-width:0;justify-content:center;padding:4px}.dad span{display:none}.dad img{width:38px;height:38px}
+.trap{flex-direction:column;gap:0;min-width:0;justify-content:center;padding:3px 2px}
+.trap img{width:46px;height:46px}.trap small{display:none}.trap b{font-size:15px}
+.dad{min-width:0;justify-content:center;padding:4px}.dad span{display:none}.dad img{width:52px;height:52px}
 .card{padding:12px 16px}.card h1{font-size:34px}.card h2{font-size:26px}.portrait{height:80px}.card p{margin:4px 0 8px}
 }
 body.menu #hud,body.menu #bar{display:none}
@@ -145,11 +153,11 @@ const ENEMIES={
   boss:{name:'Santa Dad',hp:2600,spd:19,reward:150,boss:true,ch:108,bh:128}
 };
 const LEVELS=[
-  {name:"Honey, I'm home!",floors:3,cookies:120,hpMul:1.5,traps:['lego','bubble'],
+  {name:"Honey, I'm home!",floors:2,cookies:120,hpMul:1.5,traps:['lego','bubble'],
    waves:[[['dad',6,2]],[['dad',10,1.4]],[['dad',14,1]]]},
   {name:'Morning jog',floors:3,cookies:140,hpMul:1.8,traps:['lego','honey','bubble','glove'],
    waves:[[['dad',8,1.5]],[['jogger',6,1.1],['dad',6,1.3]],[['jogger',10,.8],['dad',8,1.1]],[['jogger',14,.6],['dad',6,1]]]},
-  {name:'Slipper season',floors:4,cookies:180,hpMul:2,traps:['lego','honey','bubble','glove','pillow'],
+  {name:'Slipper season',floors:3,cookies:180,hpMul:2,traps:['lego','honey','bubble','glove','pillow'],
    waves:[[['dad',10,1.2]],[['slipper',4,2.5],['dad',8,1.1]],[['slipper',6,2],['jogger',10,.7]],[['dad',10,.9],['slipper',8,1.6],['jogger',8,.6]]]},
   {name:'Pogo party',floors:4,cookies:220,hpMul:2.1,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby'],
    waves:[[['pogo',8,1.2]],[['pogo',8,1],['dad',10,.9]],[['slipper',6,1.6],['pogo',10,.8]],[['jogger',14,.5],['pogo',10,.8],['slipper',6,1.6]]]},
@@ -225,17 +233,17 @@ function resize(){const w=cv.clientWidth||960,h=cv.clientHeight||480;dpr=Math.mi
 const resizeObs=new ResizeObserver(resize);resizeObs.observe(cv);
 
 // ---------- layout ----------
-let F=3,FH=100,S=1,segs=[],pathLen=0,slots=[],momX=835,dadX=770,topY=100,topEven=true;
+const NS=5,SX0=220,SDX=130;let F=3,FH=100,S=1,segs=[],pathLen=0,slots=[],momX=835,dadX=770,topY=100,topEven=true;
 const yF=f=>GROUND-f*FH,wallY=f=>GROUND-f*FH-FH*.5,gloveY=f=>GROUND-f*FH-26*S;
 function setLayout(floors){
-  F=floors;FH=Math.min(112,(GROUND-95)/F);S=FH/104;topY=yF(F-1)-FH;topEven=(F-1)%2===0;
+  F=floors;FH=Math.min(140,(GROUND-95)/F);S=FH/104;topY=yF(F-1)-FH;topEven=(F-1)%2===0;
   segs=[];let d=0;
   const add=(x1,y1,x2,y2,floor,stair)=>{const len=Math.hypot(x2-x1,y2-y1);segs.push({x1,y1,x2,y2,floor,stair,len,d0:d});d+=len};
   for(let f=0;f<F;f++){const even=f%2===0,y=yF(f),sx=f===0?20:(even?XL:XR);
     if(f<F-1){const ex=even?XR-ST:XL+ST;add(sx,y,ex,y,f,false);add(ex,y,even?XR:XL,yF(f+1),f,true)}
     else{momX=even?815:145;add(sx,y,momX+(even?-36:36),y,f,false)}}
   pathLen=d;dadX=momX+(topEven?-64:64);
-  slots=[];for(let f=0;f<F;f++){slots[f]=[];for(let i=0;i<8;i++){const x=200+i*80;if(f===F-1&&Math.abs(x-momX)<130)continue;slots[f].push({i,x})}}
+  slots=[];for(let f=0;f<F;f++){slots[f]=[];for(let i=0;i<NS;i++){const x=SX0+i*SDX;if(f===F-1&&Math.abs(x-momX)<130)continue;slots[f].push({i,x})}}
   bgCache=null;
 }
 function posAt(d){let s=segs[0];for(const g of segs){if(d>=g.d0)s=g;else break}const t=Math.max(0,Math.min(1,(d-s.d0)/s.len));return{x:s.x1+(s.x2-s.x1)*t,y:s.y1+(s.y2-s.y1)*t,seg:s}}
@@ -495,6 +503,7 @@ function newGame(li){
      mom:{home:true,carrier:null,say:null,sayT:0},dad:{cd:0,joke:null,jokeT:0,tickle:false,say:null,sayT:0},
      grabs:0,over:false,speed:1,paused:false,inc:0,banner:null,sel:null,shake:0,won:false};
   closePop();buildBar();updateUI(true);
+  if(li===0)banner('Tap a glowing + to build a trap, then press Start wave!',false,6);
 }
 function banner(txt,roman,time=3){G.banner={txt,roman,t:time,max:time}}
 function startWave(){
@@ -645,10 +654,10 @@ function render(){
   const selL=G.sel?TRAPS[G.sel].layer:null,pul=.5+.5*Math.sin(G.t*6);
   for(let f=0;f<F;f++)for(const sl of slots[f]){const key=f+':'+sl.i,y=yF(f),hv=hoverSlot===key;
     ctx.strokeStyle=hv?'#ffc94a':`rgba(255,201,74,${.45+pul*.4})`;ctx.lineWidth=hv?3:2;ctx.setLineDash([5,4]);
-    if(selL==='floor'&&!G.traps[key+':floor']){ctx.beginPath();ctx.ellipse(sl.x,y-2,24,6,0,0,7);ctx.stroke()}
-    else if(selL==='wall'&&!G.traps[key+':wall']){ctx.beginPath();ctx.roundRect(sl.x-15,wallY(f)-15,30,30,8);ctx.stroke()}
+    if(selL==='floor'&&!G.traps[key+':floor']){ctx.beginPath();ctx.ellipse(sl.x,y-2,30*S,7*S,0,0,7);ctx.stroke()}
+    else if(selL==='wall'&&!G.traps[key+':wall']){ctx.beginPath();ctx.roundRect(sl.x-18*S,wallY(f)-18*S,36*S,36*S,9);ctx.stroke()}
     ctx.setLineDash([]);
-    if(!selL&&!G.traps[key+':floor'])ell(sl.x,y-1,14,3,'rgba(255,255,255,.12)')}
+    if(!selL&&!G.traps[key+':floor']&&!G.traps[key+':wall']){const a=.35+pul*.35,cy=y-FH*.42,r=13*S;ell(sl.x,y-1,22*S,5*S,'rgba(255,255,255,.16)');ctx.globalAlpha=a;circ(sl.x,cy,r,'rgba(255,201,74,.35)');ctx.strokeStyle='#ffc94a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sl.x,cy,r,0,7);ctx.stroke();line(sl.x-r*.5,cy,sl.x+r*.5,cy,'#fff6ec',3);line(sl.x,cy-r*.5,sl.x,cy+r*.5,'#fff6ec',3);ctx.globalAlpha=1}}
   // traps
   for(const T of Object.values(G.traps)){
     const y=yF(T.f);
@@ -760,7 +769,7 @@ bPause.onclick=()=>{if(G&&!G.over){G.paused=true;showPause()}};
 
 function slotAt(x,y){
   const f=Math.floor((GROUND-y)/FH);if(f<0||f>=F)return null;
-  let best=null,bd=40;for(const sl of slots[f]){const d=Math.abs(sl.x-x);if(d<bd){bd=d;best=sl}}
+  let best=null,bd=62;for(const sl of slots[f]){const d=Math.abs(sl.x-x);if(d<bd){bd=d;best=sl}}
   return best?{f,sl:best,key:f+':'+best.i}:null;
 }
 function evPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/scale-OX,y:(e.clientY-r.top)/scale-OYT}}
@@ -771,27 +780,37 @@ cv.addEventListener('pointerdown',e=>{
   const p=evPos(e);
   if(Math.abs(p.x-dadX)<30&&p.y<yF(F-1)&&p.y>yF(F-1)-110*S){dadJoke();updateUI(true);return}
   const s=slotAt(p.x,p.y);if(!s){closePop();return}
-  const has=G.traps[s.key+':floor']||G.traps[s.key+':wall'];
   const L=G.sel?TRAPS[G.sel].layer:null,tk=L&&s.key+':'+L;
-  if(!L||G.traps[tk]){if(has)openPop(s.key);else popText(s.sl.x,yF(s.f)-30*S,'Pick a trap first','#fff');return}
-  closePop();
-  const c=TRAPS[G.sel].cost;
-  if(G.cookies<c){popText(s.sl.x,yF(s.f)-30*S,'Need more cookies','#ff9c9c');return}
-  G.cookies-=c;G.traps[tk]={kind:G.sel,layer:L,f:s.f,x:s.sl.x,lvl:1,cd:0,anim:0,spent:c,drop:0,rest:0,dir:s.f%2===0?-1:1};
-  sfx('place');sparkle(s.sl.x,yF(s.f)-10,8,'#fff');
-  if(G.cookies<c)G.sel=null;updateUI(true);
+  if(!L||G.traps[tk]){openPop(s);return}
+  closePop();place(s,G.sel);
 });
+function place(s,kind){
+  const T=TRAPS[kind],L=T.layer,tk=s.key+':'+L,c=T.cost;if(G.traps[tk])return false;
+  if(G.cookies<c){popText(s.sl.x,yF(s.f)-30*S,'Need more cookies','#ff9c9c');return false}
+  G.cookies-=c;G.traps[tk]={kind,layer:L,f:s.f,x:s.sl.x,lvl:1,cd:0,anim:0,spent:c,drop:0,rest:0,dir:s.f%2===0?-1:1};
+  sfx('place');sparkle(s.sl.x,yF(s.f)-10,8,'#fff');
+  if(G.sel===kind&&G.cookies<c)G.sel=null;G.placed=(G.placed||0)+1;updateUI(true);return true
+}
 let popKey=null;
 function upCost(T){return Math.round(TRAPS[T.kind].cost*.8*T.lvl)}
-function openPop(slot){
-  const ts=['floor','wall'].map(l=>[slot+':'+l,G.traps[slot+':'+l]]).filter(x=>x[1]);if(!ts.length)return;popKey=slot;
-  pop.innerHTML=ts.map(([k,T])=>{const uc=upCost(T);return `<b>${TRAPS[T.kind].name} · level ${T.lvl}</b><div class="row" style="display:flex;gap:6px;margin-bottom:6px">${T.lvl<3?`<button data-p="up" data-k="${k}" ${G.cookies<uc?'disabled':''}>Upgrade ${uc}</button>`:'<button disabled>Max</button>'}<button data-p="sell" data-k="${k}">Sell +${Math.floor(T.spent/2)}</button></div>`}).join('')+'<button data-p="x" aria-label="Close" style="width:100%">Close</button>';
-  const T=ts[0][1];pop.style.left=Math.max(110,Math.min(cv.clientWidth-110,(T.x+OX)*scale))+'px';pop.style.top=Math.max(ts.length*96+50,(yF(T.f)-FH+6+OYT)*scale)+'px';pop.hidden=false;
+let popSlot=null;
+function openPop(s){
+  if(!s)return;const slot=s.key;popKey=slot;popSlot=s;
+  const ts=['floor','wall'].map(l=>[slot+':'+l,G.traps[slot+':'+l]]).filter(x=>x[1]);
+  const free=G.L.traps.filter(k=>!G.traps[slot+':'+TRAPS[k].layer]);
+  let h=ts.map(([k,T])=>{const uc=upCost(T);return `<div class="own"><img src="${icons[T.kind]}" alt=""><b>${TRAPS[T.kind].name}<small>Level ${T.lvl}</small></b></div><div class="prow">${T.lvl<3?`<button data-p="up" data-k="${k}" ${G.cookies<uc?'disabled':''}>Upgrade ${uc}</button>`:'<button disabled>Max level</button>'}<button data-p="sell" data-k="${k}">Sell +${Math.floor(T.spent/2)}</button></div>`}).join('');
+  if(free.length)h+=`<b class="ph">${ts.length?'Add another trap':'Build a trap'}</b><div class="picks">${free.map(k=>`<button class="pk" data-p="build" data-t="${k}" ${G.cookies<TRAPS[k].cost?'disabled':''} title="${TRAPS[k].desc}"><img src="${icons[k]}" alt=""><small>${TRAPS[k].name}</small><span>${TRAPS[k].cost}</span></button>`).join('')}</div>`;
+  pop.innerHTML=h+'<button data-p="x" class="px" aria-label="Close">✕</button>';
+  pop.hidden=false;
+  const pw=pop.offsetWidth,ph=pop.offsetHeight,cw=cv.clientWidth;
+  pop.style.left=Math.max(pw/2+4,Math.min(cw-pw/2-4,(s.sl.x+OX)*scale))+'px';
+  pop.style.top=Math.max(ph+4,(yF(s.f)-FH+6+OYT)*scale)+'px';
 }
-function closePop(){pop.hidden=true;popKey=null}
+function closePop(){pop.hidden=true;popKey=null;popSlot=null}
 pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||!popKey)return;const k=b.dataset.k,T=k&&G.traps[k];
-  if(b.dataset.p==='up'&&T){const c=upCost(T);if(G.cookies>=c&&T.lvl<3){G.cookies-=c;T.spent+=c;T.lvl++;sfx('place');sparkle(T.x,yF(T.f)-20,12);openPop(popKey);updateUI(true)}}
-  else if(b.dataset.p==='sell'&&T){G.cookies+=Math.floor(T.spent/2);delete G.traps[k];const left=popKey;closePop();openPop(left);updateUI(true)}
+  if(b.dataset.p==='up'&&T){const c=upCost(T);if(G.cookies>=c&&T.lvl<3){G.cookies-=c;T.spent+=c;T.lvl++;sfx('place');sparkle(T.x,yF(T.f)-20,12);openPop(popSlot);updateUI(true)}}
+  else if(b.dataset.p==='build'){const s=popSlot;closePop();place(s,b.dataset.t)}
+  else if(b.dataset.p==='sell'&&T){G.cookies+=Math.floor(T.spent/2);delete G.traps[k];const left=popSlot;closePop();openPop(left);updateUI(true)}
   else closePop()});
 document.addEventListener('keydown',e=>{
   if(!G||G.over)return;
@@ -813,7 +832,8 @@ function showShop(){
   show(`<div class="card"><h2>Workshop</h2><p style="margin:0 0 6px;color:var(--gold);font-weight:600">${save.gifts} presents to spend</p>${UPGRADES.map(u=>{const lv=save.up[u.id],max=u.costs.length,c=u.costs[lv];return `<div class="up"><div><b>${u.name}</b> <span class="pips">${'●'.repeat(lv)}<i>${'●'.repeat(max-lv)}</i></span><small>${u.desc}</small></div>${lv>=max?'<button disabled>Max</button>':`<button data-act="buy" data-u="${u.id}" ${save.gifts<c?'disabled':''}>${c} presents</button>`}</div>`}).join('')}<div class="row"><button data-act="levels">Back</button></div></div>`)}
 function showIntro(li){
   const L=LEVELS[li],prev=li>0?LEVELS[li-1].traps:[],nw=L.traps.filter(k=>!prev.includes(k));
-  show(`<div class="card"><h2>Level ${li+1}: ${L.name}</h2>${nw.length?`<div class="newrow">${nw.map(k=>`<span><img src="${icons[k]}" alt="">New: ${TRAPS[k].name}</span>`).join('')}</div>`:''}<div class="row"><button data-act="levels">Back</button><button class="big" data-act="play" data-l="${li}">Go!</button></div></div>`)}
+  const grew=li>0&&L.floors>LEVELS[li-1].floors;
+  show(`<div class="card"><h2>Level ${li+1}: ${L.name}</h2>${grew?`<p style="margin:0 0 6px;color:var(--gold);font-weight:600">🏰 The castle grew to ${L.floors} floors!</p>`:''}${nw.length?`<div class="newrow">${nw.map(k=>`<span><img src="${icons[k]}" alt="">New: ${TRAPS[k].name}</span>`).join('')}</div>`:''}<div class="row"><button data-act="levels">Back</button><button class="big" data-act="play" data-l="${li}">Go!</button></div></div>`)}
 function showWin(){
   const last=G.li===LEVELS.length-1;
   show(`<div class="card"><img class="portrait" src="${icons.family}" alt=""><h2>${last?'Merry Christmas, Roman!':'Mommy stays with Roman!'}</h2><div style="font-size:30px;line-height:1">${starStr(G.stars)}</div><p style="margin:4px 0 0;color:var(--gold);font-weight:600">+${G.earned} presents for the workshop</p><div class="row"><button data-act="levels">Levels</button><button data-act="play" data-l="${G.li}">Replay</button>${last?'':`<button class="big" data-act="intro" data-l="${G.li+1}">Next</button>`}</div></div>`)}
@@ -842,7 +862,7 @@ function frame(now){
 window.claude?.hot?.snapshot?.(()=>({save}));
 function start(){resize();buildIcons();syncToggles();showTitle();requestAnimationFrame(frame)}
 (document.fonts?document.fonts.load('600 16px Fredoka').catch(()=>{}):Promise.resolve()).finally(()=>window.claude?.hot?.ready?window.claude.hot.ready(start):start());
-window.__rr={icon:n=>{const c=document.createElement('canvas');c.width=c.height=n;const old=ctx;ctx=c.getContext('2d');const g=ctx.createLinearGradient(0,0,0,n);g.addColorStop(0,'#3d2766');g.addColorStop(1,'#d9577e');ctx.fillStyle=g;ctx.fillRect(0,0,n,n);const k=n/100;for(let i=0;i<14;i++)circ((i*37%100)*k,(i*23%60)*k,1.2*k,'rgba(255,255,255,.8)');ell(50*k,92*k,60*k,14*k,'#f4f7ff');drawRoman(30*k,90*k,1.4*k,{t:0,face:1});ctx=old;return c.toDataURL('image/png')},get G(){return G},newGame,startWave,LEVELS,TRAPS,setSpeed:n=>G&&(G.speed=n)};
+window.__rr={icon:n=>{const c=document.createElement('canvas');c.width=c.height=n;const old=ctx;ctx=c.getContext('2d');const g=ctx.createLinearGradient(0,0,0,n);g.addColorStop(0,'#3d2766');g.addColorStop(1,'#d9577e');ctx.fillStyle=g;ctx.fillRect(0,0,n,n);const k=n/100;for(let i=0;i<14;i++)circ((i*37%100)*k,(i*23%60)*k,1.2*k,'rgba(255,255,255,.8)');ell(50*k,92*k,60*k,14*k,'#f4f7ff');drawRoman(30*k,90*k,1.4*k,{t:0,face:1});ctx=old;return c.toDataURL('image/png')},get G(){return G},newGame,startWave,LEVELS,TRAPS,setSpeed:n=>G&&(G.speed=n),get slots(){return slots},place:(f,i,k)=>{const sl=slots[f].find(q=>q.i===i);return sl&&place({f,sl,key:f+':'+i},k)},upCost,scr:(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+(x+OX)*scale,y:r.top+(y+OYT)*scale}},yF:f=>yF(f),get FH(){return FH}};
 }
 </script>
 </body>
