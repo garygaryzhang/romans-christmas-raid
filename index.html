@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Roman's Raid">
+<meta name="apple-mobile-web-app-title" content="Dad's Raid">
 <meta name="theme-color" content="#160f2c">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Roman's Christmas Raid</title>
-<meta name="claude:search" content="A cute Christmas castle defense game: put floor and wall traps on each level of a tower to stop baby Roman, crawling, racing in a walker, hiding in a gift box or bouncing on a hopper, from carrying Mama away while Dad guards her room. Combine Lego, honey, bounce pads, bubble blasters, a spring glove, pillows and lullabies, then buy upgrades in the workshop. A side-view multi-floor trap defense game with five snowy levels and a giant reindeer boss.">
+<title>Dad's Christmas Raid</title>
+<meta name="claude:search" content="A funny Christmas castle defense game where baby Roman guards Mommy at the top of a tower and a wave of dads tries to sneak her off for date night. Place Lego bricks, spilled milk, whoopee cushions, pacifier launchers, boxing gloves, stinky diaper drops and lullabies on the floors and walls, then throw a tantrum to freeze every dad. A side-view multi-floor trap defense game with five snowy levels, a Santa Dad boss and workshop upgrades.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -105,7 +105,7 @@ body.menu #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1
 <body>
 <main id="app">
   <header id="hud">
-    <div class="chip" id="hLevel">Roman's Christmas Raid</div>
+    <div class="chip" id="hLevel">Dad's Christmas Raid</div>
     <div class="chip" id="hWave">&nbsp;</div>
     <div class="chip cookies"><span class="ck"></span><b id="hCookies">0</b></div>
     <div class="grow"></div>
@@ -122,46 +122,48 @@ body.menu #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1
     <div id="overlay"></div>
   </div>
   <footer id="bar"></footer>
-  <div id="turn"><div class="phone"></div><h2>Turn your phone sideways</h2><p>Roman's Christmas Raid plays best in landscape.</p><button class="big" id="bAnyway">Play anyway</button></div>
+  <div id="turn"><div class="phone"></div><h2>Turn your phone sideways</h2><p>Dad's Christmas Raid plays best in landscape.</p><button class="big" id="bAnyway">Play anyway</button></div>
 </main>
 <script>
 {
 // ---------- constants & data ----------
 const W=960,H=480,GROUND=452,XL=100,XR=860,ST=60;
 const TRAPS={
-  lego:{name:'Lego bricks',cost:40,layer:'floor',desc:'Ouch! Hurts Roman when he crawls over. Extra painful on sticky honey. Gift-box Roman is protected.'},
-  honey:{name:'Sticky honey',cost:45,layer:'floor',desc:'Slows Roman down, even when he is carrying Mama.'},
-  bounce:{name:'Bounce pad',cost:80,layer:'floor',desc:'Boings Roman back down to the floor below.'},
-  bubble:{name:'Bubble blaster',cost:70,layer:'wall',desc:'Wall trap. Shoots bubbles along its floor.'},
-  glove:{name:'Spring glove',cost:75,layer:'wall',desc:'Wall trap. Punches Roman back into the traps he just passed.'},
-  pillow:{name:'Pillow drop',cost:90,layer:'wall',desc:'Ceiling trap. Drops a heavy pillow and leaves Roman dizzy.'},
-  lullaby:{name:'Lullaby box',cost:110,layer:'wall',desc:'Wall trap. Sings every nearby Roman to sleep.'}
+  lego:{name:'Lego bricks',cost:40,layer:'floor',desc:'MY FOOT! Hurts every dad who steps on it, extra on spilled milk. Slipper Dad is protected.'},
+  honey:{name:'Spilled milk',cost:45,layer:'floor',desc:'Slippery! Slows dads down, even when they are carrying Mommy.'},
+  bounce:{name:'Whoopee cushion',cost:80,layer:'floor',desc:'PFFFT! Blasts a dad back down to the floor below.'},
+  bubble:{name:'Pacifier launcher',cost:70,layer:'wall',desc:'Wall trap. Fires pacifiers along its floor.'},
+  glove:{name:'Boxing glove',cost:75,layer:'wall',desc:'Wall trap. BONK! Punches a dad back into the traps he just passed.'},
+  pillow:{name:'Diaper drop',cost:90,layer:'wall',desc:'Ceiling trap. A stinky diaper lands on dads and leaves them dizzy.'},
+  lullaby:{name:'Lullaby box',cost:110,layer:'wall',desc:'Wall trap. Every nearby dad falls asleep snoring.'}
 };
 const ENEMIES={
-  crawl:{name:'Crawling Roman',hp:110,spd:42,reward:8,ch:40,bh:62},
-  walker:{name:'Walker Roman',hp:70,spd:86,reward:7,ch:62,bh:84},
-  gift:{name:'Gift-box Roman',hp:300,spd:30,reward:14,legoImmune:true,ch:56,bh:74},
-  hopper:{name:'Hopper Roman',hp:95,spd:58,reward:10,jumps:true,ch:70,bh:94},
-  boss:{name:'Giant Reindeer Roman',hp:2600,spd:19,reward:150,boss:true,ch:62,bh:100}
+  dad:{name:'Regular Dad',hp:110,spd:42,reward:8,ch:86,bh:106},
+  jogger:{name:'Jogging Dad',hp:70,spd:86,reward:7,ch:86,bh:100},
+  slipper:{name:'Slipper Dad',hp:300,spd:30,reward:14,legoImmune:true,ch:86,bh:100},
+  pogo:{name:'Pogo Dad',hp:95,spd:58,reward:10,jumps:true,ch:100,bh:122},
+  boss:{name:'Santa Dad',hp:2600,spd:19,reward:150,boss:true,ch:108,bh:128}
 };
 const LEVELS=[
-  {name:'First crawl',floors:3,cookies:120,hpMul:1.5,traps:['lego','bubble'],
-   waves:[[['crawl',6,2]],[['crawl',10,1.4]],[['crawl',14,1]]]},
-  {name:'Walker rush',floors:3,cookies:140,hpMul:1.8,traps:['lego','honey','bubble','glove'],
-   waves:[[['crawl',8,1.5]],[['walker',6,1.1],['crawl',6,1.3]],[['walker',10,.8],['crawl',8,1.1]],[['walker',14,.6],['crawl',6,1]]]},
-  {name:'Gift wrapped',floors:4,cookies:180,hpMul:2,traps:['lego','honey','bubble','glove','pillow'],
-   waves:[[['crawl',10,1.2]],[['gift',4,2.5],['crawl',8,1.1]],[['gift',6,2],['walker',10,.7]],[['crawl',10,.9],['gift',8,1.6],['walker',8,.6]]]},
-  {name:'Hop hop hooray',floors:4,cookies:220,hpMul:2.1,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby'],
-   waves:[[['hopper',8,1.2]],[['hopper',8,1],['crawl',10,.9]],[['gift',6,1.6],['hopper',10,.8]],[['walker',14,.5],['hopper',10,.8],['gift',6,1.6]]]},
-  {name:'Giant Reindeer Roman',floors:5,cookies:300,hpMul:2.2,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby'],
-   waves:[[['crawl',14,.8]],[['walker',12,.5],['hopper',10,.8]],[['gift',10,1.3]],[['hopper',12,.6],['walker',14,.45]],[['crawl',10,.7],['boss',1,3],['gift',8,1.3],['walker',12,.5]]]}
+  {name:"Honey, I'm home!",floors:3,cookies:120,hpMul:1.5,traps:['lego','bubble'],
+   waves:[[['dad',6,2]],[['dad',10,1.4]],[['dad',14,1]]]},
+  {name:'Morning jog',floors:3,cookies:140,hpMul:1.8,traps:['lego','honey','bubble','glove'],
+   waves:[[['dad',8,1.5]],[['jogger',6,1.1],['dad',6,1.3]],[['jogger',10,.8],['dad',8,1.1]],[['jogger',14,.6],['dad',6,1]]]},
+  {name:'Slipper season',floors:4,cookies:180,hpMul:2,traps:['lego','honey','bubble','glove','pillow'],
+   waves:[[['dad',10,1.2]],[['slipper',4,2.5],['dad',8,1.1]],[['slipper',6,2],['jogger',10,.7]],[['dad',10,.9],['slipper',8,1.6],['jogger',8,.6]]]},
+  {name:'Pogo party',floors:4,cookies:220,hpMul:2.1,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby'],
+   waves:[[['pogo',8,1.2]],[['pogo',8,1],['dad',10,.9]],[['slipper',6,1.6],['pogo',10,.8]],[['jogger',14,.5],['pogo',10,.8],['slipper',6,1.6]]]},
+  {name:'Santa Dad',floors:5,cookies:300,hpMul:2.2,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby'],
+   waves:[[['dad',14,.8]],[['jogger',12,.5],['pogo',10,.8]],[['slipper',10,1.3]],[['pogo',12,.6],['jogger',14,.45]],[['dad',10,.7],['boss',1,3],['slipper',8,1.3],['jogger',12,.5]]]}
 ];
 const UPGRADES=[
   {id:'ck',name:'Cookie jar',desc:'+25 starting cookies',costs:[30,50,70,90]},
   {id:'tp',name:'Trap workshop',desc:'+10% trap power',costs:[40,70,110]},
-  {id:'dad',name:'Dad training',desc:'Faster jokes, stronger tickles',costs:[30,60,90]}
+  {id:'dad',name:'Roman training',desc:'Faster tantrums, stronger raspberries',costs:[30,60,90]}
 ];
-const ROMAN_LINES=["Ho ho GO!","Presents AND Mama!","Mama mine!","Ba-ba-ba... GO!","Get Mama!","Up! Up! Up!","Mama snuggles!","More Romans!"];
+const ROMAN_LINES=["Honey, I'm home!","Date night is ON!","Dad mode: activated!","Who wants a dad joke?","I brought snacks!","Has anyone seen my keys?","Last one up does the dishes!"];
+const DAD_CHAT=["Who left Lego here?!","Hi Hungry, I'm Dad!","I'm not lost, I'm exploring!","Just five more minutes...","Did someone say snacks?","Honey, where's the remote?","I can fix that, I watched a video.","Back in my day, castles were smaller.","Is it nap time yet?","Don't tell Mommy, but I ate the cookies."];
+const GIVEUP=["I give up!","Nap time...","Fine, I'll do the dishes!","Where's the couch?","Ow, my back!","I'll just watch the game."];
 const JOKES=["What do snowmen eat for breakfast? Frosted flakes!","Why was the Christmas tree bad at knitting? It kept dropping its needles!","What does a reindeer say before a joke? This one will sleigh you!","What do you call a kid who's afraid of Santa? Claus-trophobic!","Why did the teddy bear skip dessert? It was already stuffed!","What do you call a sleeping dinosaur? A dino-snore!","Why are ducks good detectives? They always quack the case!","What did the ball say to the wall? Bounce you later!","Why did the robot take a nap? To recharge its batteries!","How do you make a tissue dance? Put a little boogie in it!","Why can't a nose be 12 inches long? Then it'd be a foot!"];
 
 // ---------- save ----------
@@ -188,6 +190,8 @@ const SFX={
   win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.12,0,i*.13))},
   lose(){[440,370,311,262].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.18))},
   punch(){tone(160,.12,'square',.08,.5);tone(90,.1,'sine',.15,0,.03)},
+  fart(){const a=AC;if(!a||!soundOn)return;const t=a.currentTime,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain(),f=a.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(60,t+.5);l.frequency.value=28;lg.gain.value=30;l.connect(lg).connect(o.frequency);f.type='lowpass';f.frequency.value=500;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(f).connect(g).connect(a.destination);o.start(t);l.start(t);o.stop(t+.6);l.stop(t+.6)},
+  wail(){const a=AC;if(!a||!soundOn)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';[[0,600],[.25,900],[.45,700],[.7,950],[1,650]].forEach(([d,f])=>o.frequency.linearRampToValueAtTime(f,t+d));g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.12,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.15)},
   joke(){tone(300,.15,'square',.06);tone(250,.15,'square',.06,0,.15);tone(200,.3,'square',.06,0,.3)}
 };
 // music: an original cozy holiday tune (celesta melody, warm pad, soft bells)
@@ -280,38 +284,45 @@ function drawMom(x,y,s,o){
   ctx.restore();ctx.restore();
 }
 function drawDad(x,y,s,o){
+  const st=Object.assign({coat:'#252a3d',shirt:'#2f5aa0',pants:'#22252e',shoes:'#111',cape:true,hat:'santa',plaid:true,hair:'neat'},o.style||{});
   ctx.save();ctx.translate(x,y);ctx.scale(s*(o.face||1),s);
-  const b=Math.sin(o.t*2.2)*1;
-  // cape
-  const fl=Math.sin(o.t*4)*3;
-  poly([-10,-50+b,10,-50+b,-6,-12,-24+fl,-8],'#c9283f');
-  // legs
-  rr(-9,-22,8,22,3,'#22252e');rr(1,-22,8,22,3,'#22252e');rr(-11,-3,11,4,2,'#111');rr(0,-3,11,4,2,'#111');
-  // blazer + shirt
-  poly([-13,-50+b,13,-50+b,15,-18,-15,-18],'#252a3d');
-  poly([-6,-50+b,6,-50+b,3,-24,-3,-24],'#2f5aa0');
-  ctx.strokeStyle='rgba(200,220,255,.55)';ctx.lineWidth=.8;for(let i=-46;i<-24;i+=4){ctx.beginPath();ctx.moveTo(-5,i+b);ctx.lineTo(5,i+b);ctx.stroke()}for(let i=-4;i<=4;i+=3){ctx.beginPath();ctx.moveTo(i,-49+b);ctx.lineTo(i*.6,-25);ctx.stroke()}
-  line(-6,-50+b,-1,-28,'#1a1d2b',1.6);line(6,-50+b,1,-28,'#1a1d2b',1.6);
-  // arms
-  const tk=o.tickle?Math.sin(o.t*30)*.35:0;
-  ctx.save();ctx.translate(-12,-47+b);ctx.rotate(o.tickle?-1.2+tk:.2);rr(-3.5,0,7,22,3,'#252a3d');circ(0,23,3.6,'#e9c39f');ctx.restore();
-  ctx.save();ctx.translate(12,-47+b);ctx.rotate(o.tickle?-1.5-tk:o.joke?-2.6:-.2);rr(-3.5,0,7,22,3,'#252a3d');circ(0,23,3.6,'#e9c39f');ctx.restore();
-  // head
+  const b=Math.sin(o.t*2.2)*1,wk=o.walk?Math.sin(o.t*(o.walkSpd||9)):0;
+  if(st.cape){const fl=Math.sin(o.t*4)*3;poly([-10,-50+b,10,-50+b,-6,-12,-24+fl,-8],'#c9283f')}
+  for(const [lx,sg] of[[-5,1],[5,-1]]){ctx.save();ctx.translate(lx,-22);ctx.rotate(wk*.4*sg);rr(-4,0,8,22,3,st.pants);
+    if(st.slippers){ell(1,21,8,4.5,'#ffb3d1');ell(-2,16,1.8,4.5,'#ffb3d1',-.3);ell(3,16,1.8,4.5,'#ffb3d1',.3);circ(5,20,1,'#2a1a14')}else rr(-6,19,11,4,2,st.shoes);ctx.restore()}
+  if(st.robe){poly([-14,-50+b,14,-50+b,17,-12,-17,-12],'#8fc3e8');poly([-6,-50+b,6,-50+b,0,-34+b],'#2f5aa0');rr(-15,-31,30,4,2,'#5e9cc9');ell(13,-27,3,5,'#5e9cc9')}
+  else{poly([-13,-50+b,13,-50+b,15,-18,-15,-18],st.coat);poly([-6,-50+b,6,-50+b,3,-24,-3,-24],st.shirt);
+    if(st.plaid){ctx.strokeStyle='rgba(200,220,255,.55)';ctx.lineWidth=.8;for(let i=-46;i<-24;i+=4){ctx.beginPath();ctx.moveTo(-5,i+b);ctx.lineTo(5,i+b);ctx.stroke()}}
+    if(st.stripe){rr(-13,-36+b,26,3,1,'#fff')}
+    line(-6,-50+b,-1,-28,'rgba(0,0,0,.35)',1.6);line(6,-50+b,1,-28,'rgba(0,0,0,.35)',1.6)}
+  if(st.belly)ell(0,-30,12,9,st.coat);
+  const tk=o.tickle?Math.sin(o.t*30)*.35:0,arm=st.robe?'#8fc3e8':st.coat;
+  let a1=o.tickle?-1.2+tk:.2+wk*.5,a2=o.tickle?-1.5-tk:o.joke?-2.6:-.2-wk*.5;
+  if(st.pump){a1=-1+wk*.9;a2=-1-wk*.9}
+  if(o.ouch){a1=-2.7;a2=-2.5}
+  ctx.save();ctx.translate(-12,-47+b);ctx.rotate(a1);rr(-3.5,0,7,22,3,arm);circ(0,23,3.6,'#e9c39f');ctx.restore();
+  ctx.save();ctx.translate(12,-47+b);ctx.rotate(a2);rr(-3.5,0,7,22,3,arm);circ(0,23,3.6,'#e9c39f');
+  if(st.mug&&!o.ouch){rr(-5,20,10,11,2,'#fff');ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(6,25,3,-1.5,1.5);ctx.stroke();rr(-4,21,8,2,1,'#6b3f25')}
+  ctx.restore();
+  if(st.sack){ctx.save();ctx.translate(-14,-46+b);ctx.rotate(-.3);ell(-8,-6,13,15,'#a0703f');line(-2,-18,4,-24,'#7a4b2e',2);circ(-12,-14,3,'#e0283f');circ(-4,-16,3,'#2e9e5b');ctx.restore()}
   rr(-3.5,-52+b,7,5,2,'#dfb48f');
   ctx.save();ctx.translate(0,-50+b);ctx.scale(1.32,1.32);ctx.translate(0,50-b);
-  circ(0,-62+b,13.5,'#e9c39f');
-  circ(-13.5,-61+b,3,'#e2b691');circ(13.5,-61+b,3,'#e2b691');
-  // hair
-  ctx.fillStyle='#16110f';ctx.beginPath();ctx.moveTo(-14,-62+b);ctx.quadraticCurveTo(-15,-79+b,-2,-79+b);ctx.lineTo(2,-82+b);ctx.lineTo(5,-78+b);ctx.quadraticCurveTo(15,-77+b,14,-63+b);ctx.quadraticCurveTo(10,-71+b,0,-71+b);ctx.quadraticCurveTo(-10,-71+b,-14,-62+b);ctx.fill();
-  // glasses (browline)
+  circ(0,-62+b,13.5,'#e9c39f');circ(-13.5,-61+b,3,'#e2b691');circ(13.5,-61+b,3,'#e2b691');
+  ctx.fillStyle='#16110f';ctx.beginPath();
+  if(st.hair==='messy'){for(let i=0;i<7;i++){const a=-2.9+i*.45;ctx.moveTo(0,-64+b);ctx.lineTo(Math.cos(a)*18,-64+b+Math.sin(a)*18);ctx.lineTo(Math.cos(a+.25)*13,-64+b+Math.sin(a+.25)*13)}ctx.fill();ctx.beginPath()}
+  ctx.moveTo(-14,-62+b);ctx.quadraticCurveTo(-15,-79+b,-2,-79+b);ctx.lineTo(2,-82+b);ctx.lineTo(5,-78+b);ctx.quadraticCurveTo(15,-77+b,14,-63+b);ctx.quadraticCurveTo(10,-71+b,0,-71+b);ctx.quadraticCurveTo(-10,-71+b,-14,-62+b);ctx.fill();
   ctx.strokeStyle='#8a8f99';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(-11,-66+b,9,7,3);ctx.roundRect(2,-66+b,9,7,3);ctx.stroke();
   line(-11,-66+b,-2,-66+b,'#1b1d26',2.8);line(2,-66+b,11,-66+b,'#1b1d26',2.8);line(-2,-64+b,2,-64+b,'#8a8f99',1);
-  eyes(-6.5,6.5,-62.5+b,2,o.t,2.3);
-  // mustache + smile
-  ctx.fillStyle='rgba(40,28,22,.55)';ctx.beginPath();ctx.ellipse(0,-55+b,5,1.4,0,0,7);ctx.fill();
-  ctx.strokeStyle='#7a4a3a';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(0,-55+b,3.5,.3,Math.PI-.3);ctx.stroke();
+  if(o.dizzy){ctx.strokeStyle='#2a1a14';ctx.lineWidth=1.2;for(const ex of[-6.5,6.5]){ctx.beginPath();ctx.arc(ex,-62.5+b,2,0,5);ctx.stroke()}}
+  else if(o.sleep){line(-8.5,-62.5+b,-4.5,-62.5+b,'#2a1a14',1.3);line(4.5,-62.5+b,8.5,-62.5+b,'#2a1a14',1.3)}
+  else eyes(-6.5,6.5,-62.5+b,2,o.t,2.3);
+  if(st.beard){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-13,-60+b);ctx.quadraticCurveTo(-14,-42+b,0,-38+b);ctx.quadraticCurveTo(14,-42+b,13,-60+b);ctx.quadraticCurveTo(0,-54+b,-13,-60+b);ctx.fill();ell(0,-56+b,7,2.5,'#fff')}
+  else{ctx.fillStyle='rgba(40,28,22,.55)';ctx.beginPath();ctx.ellipse(0,-55+b,5,1.4,0,0,7);ctx.fill();
+    if(o.ouch||o.sleep)ell(0,-52+b,2.6,3,'#7a2a35');else{ctx.strokeStyle='#7a4a3a';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(0,-55+b,3.5,.3,Math.PI-.3);ctx.stroke()}}
   circ(-9,-57+b,2.6,'rgba(240,110,120,.35)');circ(9,-57+b,2.6,'rgba(240,110,120,.35)');
-  if(!o.nohat)santaHat(1,-72+b,30,-.18);
+  if(st.hat==='santa')santaHat(1,-72+b,30,-.18);
+  else if(st.hat==='band'){rr(-14,-72+b,28,5,2,'#e0283f');rr(-15,-71+b,4,3,1,'#fff')}
+  if(st.sweat&&o.walk){const sw=(o.t*2)%1;ctx.globalAlpha=1-sw;ell(15,-66+b+sw*10,1.6,2.4,'#8fd3ff');ctx.globalAlpha=1}
   ctx.restore();ctx.restore();
 }
 const SKIN='#f7d5c0';
@@ -320,11 +331,12 @@ function babyHead(cx,cy,R,t,o){
   circ(0,0,16,SKIN);circ(-13,0,3.4,'#f2c6ae');
   ctx.strokeStyle='rgba(150,110,70,.75)';ctx.lineWidth=1.2;for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(0,0,15,-2.6+i*.28,-2.45+i*.28);ctx.stroke()}
   ctx.strokeStyle='rgba(150,110,70,.8)';ctx.beginPath();ctx.moveTo(-7,-7);ctx.lineTo(-2,-8);ctx.moveTo(3,-8);ctx.lineTo(8,-7);ctx.stroke();
-  if(o.dizzy){ctx.strokeStyle='#2a1a14';ctx.lineWidth=1.4;for(const ex of[-4.5,5.5]){ctx.beginPath();ctx.arc(ex,-1,2.6,0,5);ctx.stroke()}}
+  if(o.cry){ctx.strokeStyle='#2a1a14';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(-4.5,0,3,Math.PI*1.1,Math.PI*1.9);ctx.moveTo(8.5,-1);ctx.arc(5.5,0,3,Math.PI*1.1,Math.PI*1.9);ctx.stroke();ell(1,9,6,5.5,'#a8384e');ell(1,11,3.5,2,'#e07d8c');const tr=(o.t*3)%1;ctx.globalAlpha=1-tr;ell(-9,3+tr*10,1.8,2.6,'#8fd3ff');ell(11,3+tr*10,1.8,2.6,'#8fd3ff');ctx.globalAlpha=1}
+  else if(o.dizzy){ctx.strokeStyle='#2a1a14';ctx.lineWidth=1.4;for(const ex of[-4.5,5.5]){ctx.beginPath();ctx.arc(ex,-1,2.6,0,5);ctx.stroke()}}
   else if(o.sleep){line(-7.5,-1,-1.5,-1,'#2a1a14',1.6);line(2.5,-1,8.5,-1,'#2a1a14',1.6)}
   else eyes(-4.5,5.5,-1,3.4,t,.7);
   circ(-7.5,6,3.2,'rgba(240,110,120,.5)');circ(9,6,3.2,'rgba(240,110,120,.5)');
-  if(o.sleep)ell(1,9,2.4,1.8,'#a8384e');else{ell(1,9,4.2,3.3,'#a8384e');ell(1,10.2,2.6,1.4,'#e07d8c')}
+  if(o.cry){}else if(o.raspberry){ell(1,9,4,3,'#a8384e');ell(1,12,3,3.2,'#ff7aa8')}else if(o.sleep)ell(1,9,2.4,1.8,'#a8384e');else{ell(1,9,4.2,3.3,'#a8384e');ell(1,10.2,2.6,1.4,'#e07d8c')}
   if(o.boss){for(const ax of[-9,9]){const d=ax<0?-1:1;line(ax,-12,ax+d*5,-28,'#8a5530',2.6);line(ax+d*2.5,-20,ax+d*10,-23,'#8a5530',2.2);line(ax+d*4,-25,ax-d,-31,'#8a5530',2)}circ(1,4,2.8,'#e0283f');circ(.2,3.2,.9,'#fff')}
   else if(!o.nohat)santaHat(1,-11,28,.3);
   ctx.restore();
@@ -341,35 +353,24 @@ function drawRoman(x,y,s,o){
   ctx.restore();
 }
 function stripes(x,y,w,h,col){ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,6);ctx.fillStyle=col;ctx.fill();ctx.clip();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.6;for(let i=y+4;i<y+h;i+=5){ctx.beginPath();ctx.moveTo(x,i);ctx.lineTo(x+w,i);ctx.stroke()}ctx.restore()}
+const DAD_STYLES={
+  dad:{cape:false,hat:'none'},
+  jogger:{cape:false,hat:'band',coat:'#2e9e5b',shirt:'#2e9e5b',pants:'#2e9e5b',shoes:'#fff',plaid:false,stripe:true,pump:true,sweat:true},
+  slipper:{cape:false,hat:'none',robe:true,slippers:true,mug:true,hair:'messy',pants:'#5e9cc9'},
+  pogo:{cape:false,hat:'santa',coat:'#e0475d',shirt:'#fff',plaid:false},
+  boss:{cape:false,hat:'santa',coat:'#d8283f',shirt:'#d8283f',pants:'#d8283f',shoes:'#16110f',plaid:false,beard:true,belly:true,sack:true,stripe:true}
+};
 function drawToy(e,t){
-  const E=ENEMIES[e.type],s=S*(E.boss?1.7:1.15),face=e.face,tt=t+e.wob;
-  const o={t:tt,face,dizzy:e.stun>0,sleep:e.sleep>0};
-  if(e.type==='crawl'||e.type==='boss'){drawRoman(e.x,e.y,s,Object.assign(o,{boss:E.boss,still:e.stun>0||e.sleep>0}));return}
-  ctx.save();ctx.translate(e.x,e.y);ctx.scale(s*face,s);
-  const moving=!(e.stun>0||e.sleep>0);
-  if(e.type==='walker'){
-    const w=moving?Math.sin(tt*16):0;
-    line(-12,-6,-15,-23,'#ff7aa8',3);line(12,-6,15,-23,'#ff7aa8',3);
-    circ(-13,-4,4,'#3a3550');circ(13,-4,4,'#3a3550');circ(-13,-4,1.5,'#aaa');circ(13,-4,1.5,'#aaa');
-    rr(-5,-20,4,11+w,2,SKIN);rr(2,-20,4,11-w,2,SKIN);
-    stripes(-8,-38,16,19,'#e0283f');
-    rr(-19,-26,38,7,3.5,'#ff9cc0');circ(-10,-26,3.2,SKIN);circ(10,-26,3.2,SKIN);
-    babyHead(2,-49,13,tt,o);
-  }else if(e.type==='gift'){
-    ctx.translate(0,moving?-Math.abs(Math.sin(tt*5))*4:0);
-    babyHead(0,-35,12,tt,Object.assign(o,{nohat:true}));
-    rr(-16,-26,32,26,3,'#2e9e5b');rr(-17,-30,34,7,2,'#3aa860');rr(-3,-30,6,30,0,'#e0283f');rr(-16,-15,32,5,0,'#e0283f');
-    ell(-6,-32,6,3.5,'#e0283f',-.4);ell(6,-32,6,3.5,'#e0283f',.4);circ(0,-32,2.6,'#b81d33');
-    circ(-15,-29,3.2,SKIN);circ(15,-29,3.2,SKIN);
-  }else if(e.type==='hopper'){
-    ctx.translate(0,moving?-Math.abs(Math.sin(tt*6))*10:0);
-    circ(0,-14,14,'#e0283f');ell(-5,-20,4,2.5,'#ff8a9a');
-    rr(-11,-31,5,9,2,SKIN);rr(6,-31,5,9,2,SKIN);
-    stripes(-8,-45,16,16,'#2f6fd0');
-    line(-4,-27,-8,-34,'#b81d33',3);line(4,-27,8,-34,'#b81d33',3);circ(-8,-34,3,SKIN);circ(8,-34,3,SKIN);
-    babyHead(1,-55,12,tt,o);
+  const E=ENEMIES[e.type],s=S*(E.boss?1.55:.95),tt=t+e.wob,moving=!(e.stun>0||e.sleep>0);
+  const o={t:tt,face:e.face,walk:moving&&e.type!=='pogo',walkSpd:e.type==='jogger'?16:9,dizzy:e.stun>0,sleep:e.sleep>0,ouch:e.ouch>0,style:DAD_STYLES[e.type]};
+  if(e.type==='pogo'){
+    const hop=moving?Math.abs(Math.sin(tt*6))*16:0;
+    ctx.save();ctx.translate(e.x,e.y-hop*s);
+    ctx.save();ctx.scale(s,s);line(0,-2,0,-30,'#888',3);rr(-9,-14,18,4,2,'#333');circ(0,-1,3,'#333');
+    ctx.strokeStyle='#ccc';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<5;i++)ctx.lineTo(i%2?-3:3,-2-i*3);ctx.stroke();ctx.restore();
+    drawDad(0,-12*s,s,o);ctx.restore();return;
   }
-  ctx.restore();
+  drawDad(e.x,e.y,s,o);
 }
 
 // ---------- traps ----------
@@ -380,18 +381,16 @@ function drawTrap(T,x,y,s,t){
     const bricks=[[-24,'#e0475d'],[-8,'#2f6fd0'],[8,'#ffc94a'],[-16,'#4caf50',1],[0,'#e0475d',1],[16,'#2f6fd0']];
     for(const [bx,c,up] of bricks){const yy=up?-14:-8;rr(bx-7,yy,14,8,1.5,c);for(const sx of[-3.5,3.5])rr(bx+sx-2,yy-3,4,3,1,c);}
   }else if(k==='honey'){
-    ell(0,-2,30,6,'#e8a317');ell(-6,-3,14,3,'#ffd36a');
-    rr(-6,-26,16,18,5,'#d98d18');rr(-4,-30,12,5,2,'#a86b10');ctx.fillStyle='#fff3';ctx.fillRect(-2,-22,3,10);
+    ell(0,-2,30,6,'#f4f7ff');ell(-8,-3,12,3,'#ffffff');ell(18,-1,6,2,'#e6ecf7');
+    ctx.save();ctx.translate(14,-8);ctx.rotate(1.35);rr(-6,-12,12,20,4,'#fff');rr(-6,-2,12,10,3,'#cfe6ff');rr(-4,-17,8,6,2,'#ff9cc0');ell(0,-19,3,2.5,'#f6c79a');ctx.restore();
   }else if(k==='bounce'){
-    const sq=T.anim>0?Math.sin(T.anim/.4*Math.PI)*8:0;
-    rr(-18,-4,36,4,2,'#555');
-    ctx.strokeStyle='#bbb';ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<=6;i++){const yy=-4-i*(10+sq)/6;ctx.lineTo(i%2?12:-12,yy)}ctx.stroke();
-    rr(-20,-18-sq,40,6,3,'#e0475d');
+    const sq=T.anim>0?Math.sin(T.anim/.4*Math.PI):0;
+    ell(0,-8+sq*4,22+sq*4,9-sq*5,'#ff6f9f');ell(-6,-11+sq*3,8,3,'#ffa6c4');rr(19,-9,10,5,2,'#e0507f');
+    ctx.fillStyle='#fff';ctx.font='700 9px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('HA',0,-8+sq*4);
   }else if(k==='bubble'){
     rr(-14,-12,28,24,5,'#5b45a0');rr(-10,-8,20,16,4,'#7c66c4');
-    const p=T.anim>0?1.25:1,d=T.dir||1;
-    rr(d>0?10:-22,-4,12,8,3,'#ff7aa8');
-    ctx.strokeStyle='rgba(200,240,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(d*28,0,6*p,0,7);ctx.stroke();
+    const d=T.dir||1;rr(d>0?10:-22,-5,12,10,3,'#ff7aa8');
+    drawPaci(d*30,0,T.anim>0?1.2:1);
   }else if(k==='lullaby'){
     rr(-20,6,40,5,2,'#7a4b2e');
     rr(-14,-14,28,20,4,'#8a4fbf');rr(-14,-18,28,6,3,'#a56be0');circ(0,-4,5,'#2a1d4a');circ(0,-4,2.5,'#ffc94a');
@@ -405,11 +404,13 @@ function drawTrap(T,x,y,s,t){
   for(let i=0;i<lv-1;i++)circ(-6+i*12,-({bubble:18,lullaby:24,glove:17,lego:26,honey:36,bounce:28}[k]||28),3.5,'#ffc94a');
   ctx.restore();
 }
+function drawPaci(x,y,k){ctx.save();ctx.translate(x,y);ctx.scale(k,k);ell(0,0,7,5.5,'#ff9cc0');circ(0,0,2.6,'#fff');ctx.strokeStyle='#ffd84a';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,-5,3.4,Math.PI,0);ctx.stroke();ctx.restore()}
 function drawPillow(x,y,s,lv){
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-  ctx.fillStyle='#f6e9ff';ctx.beginPath();ctx.moveTo(-24,-6);ctx.quadraticCurveTo(0,-14,24,-6);ctx.quadraticCurveTo(30,4,24,14);ctx.quadraticCurveTo(0,8,-24,14);ctx.quadraticCurveTo(-30,4,-24,-6);ctx.fill();
-  ctx.strokeStyle='#c9b3e8';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='#ff7aa8';ctx.beginPath();ctx.arc(-3,2,3,Math.PI,0);ctx.arc(3,2,3,Math.PI,0);ctx.lineTo(0,8);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-24,-10);ctx.lineTo(24,-10);ctx.quadraticCurveTo(22,14,0,16);ctx.quadraticCurveTo(-22,14,-24,-10);ctx.fill();
+  ctx.strokeStyle='#d6dcea';ctx.lineWidth=1.5;ctx.stroke();rr(-26,-12,10,7,2,'#8fd3ff');rr(16,-12,10,7,2,'#8fd3ff');
+  ctx.fillStyle='rgba(150,200,90,.55)';ctx.beginPath();ctx.ellipse(0,4,9,5,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(130,200,80,.8)';ctx.lineWidth=1.6;for(const sx of[-8,0,8]){ctx.beginPath();ctx.moveTo(sx,-14);ctx.quadraticCurveTo(sx+4,-19,sx,-24);ctx.quadraticCurveTo(sx-4,-28,sx,-32);ctx.stroke()}
   for(let i=0;i<lv-1;i++)circ(-6+i*12,-14,3.5,'#ffc94a');
   ctx.restore();
 }
@@ -506,9 +507,9 @@ function startWave(){
 }
 function spawn(type){
   const E=ENEMIES[type],hp=E.hp*G.L.hpMul*(1+.1*G.wave);
-  const e={type,hp,max:hp,d:0,x:20,y:GROUND,seg:segs[0],sleep:0,stun:0,kb:0,kbv:0,tumble:0,slowed:false,carrying:false,hop:0,face:1,wob:Math.random()*10,hit:0};
+  const e={say:null,sayT:0,ouch:0,lastLego:null,type,hp,max:hp,d:0,x:20,y:GROUND,seg:segs[0],sleep:0,stun:0,kb:0,kbv:0,tumble:0,slowed:false,carrying:false,hop:0,face:1,wob:Math.random()*10,hit:0};
   G.enemies.push(e);
-  if(E.boss){banner('Giant Reindeer Roman is here! "MAMAAAA!"',true,4);G.shake=.4}
+  if(E.boss){banner('Santa Dad is here! "Ho ho ho, date night!"',true,4);G.shake=.4}
 }
 function onFloor(e,f){return !e.seg.stair&&e.seg.floor===f&&e.hop<=0}
 function hurt(e,a){e.hp-=a;e.hit=.12}
@@ -518,17 +519,18 @@ function sparkle(x,y,n=10,col='#ffc94a'){for(let i=0;i<n;i++){const a=Math.rando
 function bounceEnemy(e){
   const f=e.seg.floor;sparkle(e.x,e.y-10,6,'#fff');
   if(f>0)e.d=dAtFloorX(f-1,e.x);else e.d=Math.max(0,e.d-160);
-  e.hop=.5;const p=posAt(e.d);e.x=p.x;e.y=p.y;e.seg=p.seg;popText(e.x,e.y-50*S,'Boing!','#ff7aa8');
+  e.hop=.5;const p=posAt(e.d);e.x=p.x;e.y=p.y;e.seg=p.seg;popText(e.x,e.y-ENEMIES[e.type].bh*S,'PFFFT!','#9be36b');
 }
-const dadCD=()=>35-5*save.up.dad;
+const dadCD=()=>35-5*save.up.dad,E2=e=>ENEMIES[e.type],pick=a=>a[Math.floor(Math.random()*a.length)];
 function dadJoke(){
   if(!G||G.over||G.paused||G.dad.cd>0)return;
-  G.dad.cd=dadCD();G.dad.joke=JOKES[Math.floor(Math.random()*JOKES.length)];G.dad.jokeT=4.5;sfx('joke');
-  for(const e of G.enemies)e.stun=Math.max(e.stun,ENEMIES[e.type].boss?1:2.4);
+  G.dad.cd=dadCD();G.dad.joke=['WAAAAH! MINE!','NO DATE NIGHT!','MOMMY IS MINE!'][Math.floor(Math.random()*3)];G.dad.jokeT=2.6;sfx('wail');G.shake=.5;
+  for(const e of G.enemies){e.stun=Math.max(e.stun,ENEMIES[e.type].boss?1:2.4);e.say=null}
+  const vis=G.enemies.slice(0,3);for(const e of vis)popText(e.x,e.y-E2(e).bh*S-10,['My ears!','Yikes!','OK OK!'][Math.floor(Math.random()*3)],'#cdbfe8');
 }
 function update(dt){
   G.t+=dt;
-  for(const p of G.parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='spark'||p.k==='feather')p.vy+=120*dt}
+  for(const p of G.parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='spark'||p.k==='spit')p.vy+=160*dt}
   G.parts=G.parts.filter(p=>p.life>0);
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
   if(G.shake>0)G.shake-=dt;
@@ -545,7 +547,8 @@ function update(dt){
     if(G.queue.length){G.spawnT-=dt;if(G.spawnT<=0){const q=G.queue.shift();spawn(q.type);G.spawnT=q.delay}}
   }
   // positions & resets
-  for(const e of G.enemies){e.slowed=false;if(e.hop>0)e.hop-=dt;if(e.hit>0)e.hit-=dt}
+  for(const e of G.enemies){e.slowed=false;if(e.hop>0)e.hop-=dt;if(e.hit>0)e.hit-=dt;if(e.ouch>0)e.ouch-=dt;if(e.sayT>0)e.sayT-=dt}
+  G.chat=(G.chat||2)-dt;if(G.chat<=0&&G.enemies.length){G.chat=3+Math.random()*3;const c=pick(G.enemies);if(!(c.stun>0||c.sleep>0||c.carrying)){c.say=pick(Math.random()<.4?JOKES:DAD_CHAT);c.sayT=3}}
   // traps
   const PW=1+.1*save.up.tp,E=e=>ENEMIES[e.type];
   const nearT=(T,r,fl)=>G.enemies.filter(e=>e.hp>0&&onFloor(e,T.f)&&e.kb<=0&&Math.abs(e.x-T.x)<r&&(!fl||fl(e)));
@@ -554,14 +557,14 @@ function update(dt){
     T.cd=Math.max(0,T.cd-dt);T.anim=Math.max(0,T.anim-dt);if(T.rest>0)T.rest-=dt;
     const m=(1+.5*(T.lvl-1))*PW,near=(r,fl)=>nearT(T,r,fl);
     switch(T.kind){
-      case'lego':for(const e of near(28,e=>!E(e).legoImmune&&!E(e).jumps))hurt(e,34*m*(e.slowed?1.7:1)*dt);break;
+      case'lego':for(const e of near(28,e=>!E(e).legoImmune&&!E(e).jumps)){hurt(e,34*m*(e.slowed?1.7:1)*dt);if(e.lastLego!==T){e.lastLego=T;e.ouch=.6;popText(e.x,e.y-E(e).bh*S-8,pick(['OUCH!','MY FOOT!','WHO LEFT THIS?!','OW OW OW!']),'#ffd84a')}}break;
       case'bubble':if(T.cd<=0){const ts=near(250);if(ts.length){ts.sort((a,b)=>Math.abs(a.x-T.x)-Math.abs(b.x-T.x));T.dir=Math.sign(ts[0].x-T.x)||T.dir;G.proj.push({x:T.x+T.dir*26*S,y:wallY(T.f),tg:ts[0],dmg:22*m,life:2});T.cd=.9;T.anim=.15;sfx('bubble')}}break;
-      case'glove':if(T.cd<=0){const ts=near(48);if(ts.length){const tg=ts[0];T.dir=Math.sign(tg.x-T.x)||T.dir;for(const e of ts){hurt(e,18*m);const k=E(e).boss?90:270;e.kbv=e.carrying?k:-k;e.kb=.34;e.tumble=0;e.sleep=0}T.cd=Math.max(1.2,2.8-.4*T.lvl);T.anim=.3;sfx('punch');G.shake=.08}}break;
+      case'glove':if(T.cd<=0){const ts=near(48);if(ts.length){const tg=ts[0];T.dir=Math.sign(tg.x-T.x)||T.dir;for(const e of ts){hurt(e,18*m);popText(e.x,e.y-E(e).bh*S-8,'BONK!','#ffd84a');const k=E(e).boss?90:270;e.kbv=e.carrying?k:-k;e.kb=.34;e.tumble=0;e.sleep=0}T.cd=Math.max(1.2,2.8-.4*T.lvl);T.anim=.3;sfx('punch');G.shake=.08}}break;
       case'pillow':
-        if(T.drop>0){T.drop-=dt;if(T.drop<=0){for(const e of near(50)){hurt(e,110*m);e.stun=Math.max(e.stun,E(e).boss?.3:.9)}T.rest=.45;T.cd=3.4;G.shake=.15;sfx('thump');for(let i=0;i<8;i++)part({k:'feather',x:T.x+(Math.random()-.5)*40,y:yF(T.f)-10,vx:(Math.random()-.5)*60,vy:-60-Math.random()*60,life:1,max:1})}}
+        if(T.drop>0){T.drop-=dt;if(T.drop<=0){for(const e of near(50)){hurt(e,110*m);e.stun=Math.max(e.stun,E(e).boss?.3:.9);popText(e.x,e.y-E(e).bh*S-8,pick(['EWWW!','STINKY!','GROSS!']),'#9be36b')}for(let i=0;i<10;i++)part({k:'stink',x:T.x+(Math.random()-.5)*44,y:yF(T.f)-20*S,vx:(Math.random()-.5)*30,vy:-20-Math.random()*25,life:1.4,max:1.4});T.rest=.45;T.cd=3.4;G.shake=.15;sfx('thump');}}
         else if(T.cd<=0&&T.rest<=0&&near(26).length)T.drop=.22;
         break;
-      case'bounce':if(T.cd<=0){const ts=near(22,e=>!E(e).jumps&&!E(e).boss&&!e.carrying);if(ts.length){ts.forEach(bounceEnemy);T.cd=Math.max(1.8,5-T.lvl);T.anim=.4;sfx('boing')}}break;
+      case'bounce':if(T.cd<=0){const ts=near(22,e=>!E(e).jumps&&!E(e).boss&&!e.carrying);if(ts.length){ts.forEach(bounceEnemy);T.cd=Math.max(1.8,5-T.lvl);T.anim=.4;sfx('fart');for(let i=0;i<10;i++)part({k:'stink',x:T.x+(Math.random()-.5)*20,y:yF(T.f)-6,vx:(Math.random()-.5)*90,vy:-10-Math.random()*30,life:1.1,max:1.1})}}break;
       case'lullaby':if(T.cd<=0){const ts=near(160);if(ts.length){for(const e of ts)e.sleep=Math.max(e.sleep,(E(e).boss?.6:2)*m);T.cd=8;T.anim=1;sfx('lull');for(let i=0;i<6;i++)part({k:'note',x:T.x+(Math.random()-.5)*30,y:wallY(T.f),vx:(Math.random()-.5)*80,vy:-40-Math.random()*30,life:1.4,max:1.4})}}break;
     }
   }
@@ -575,7 +578,7 @@ function update(dt){
       const sp=E.spd*(e.slowed?.45:1)*(e.carrying?1.25:1);
       if(e.carrying){e.d-=sp*dt;if(e.d<=0){e.d=0;lose();}}
       else if(e.d<pathLen)e.d=Math.min(pathLen,e.d+sp*dt);
-      else if(G.mom.home){G.mom.home=false;G.mom.carrier=e;e.carrying=true;G.grabs++;sfx('grab');banner('Roman grabbed Mama! Stop him before he gets out the door!',false);G.mom.say='Help, honey!';G.mom.sayT=2.5}
+      else if(G.mom.home){G.mom.home=false;G.mom.carrier=e;e.carrying=true;G.grabs++;sfx('grab');banner('A dad grabbed Mommy for date night! Stop him before he gets out!',false);G.mom.say='Ooh, date night?';G.mom.sayT=2.5;G.dad.say='MOMMY! NOOO!';G.dad.sayT=2.5;e.say=pick(['Date night!','Got her!','Shhh, quiet!']);e.sayT=2.5}
     }
     const p=posAt(e.d);e.x=p.x;e.y=p.y;e.seg=p.seg;
     const dir=Math.sign(p.seg.x2-p.seg.x1)||1;e.face=e.carrying?-dir:dir;
@@ -583,17 +586,18 @@ function update(dt){
   // dad tickle
   G.dad.tickle=false;
   for(const e of G.enemies)if(onFloor(e,F-1)&&Math.abs(e.x-dadX)<75&&e.hp>0){hurt(e,30*(1+.25*save.up.dad)*dt);G.dad.tickle=true}
-  if(G.dad.tickle&&Math.random()<dt*.6)popText(dadX+(topEven?-30:30),yF(F-1)-70*S,'tickle!','#ffc94a');
+  if(G.dad.tickle){if(Math.random()<dt*.7)popText(dadX+(topEven?-30:30),yF(F-1)-60*S,'PBBBT!','#8fd3ff');if(Math.random()<dt*14)part({k:'spit',x:dadX+(topEven?-22:22)*S,y:yF(F-1)-28*S,vx:(topEven?-1:1)*(60+Math.random()*60),vy:-30-Math.random()*30,life:.6,max:.6})}
   // mom worry
-  if(G.mom.home&&G.mom.sayT<=0&&G.enemies.some(e=>onFloor(e,F-1))&&Math.random()<dt*.3){G.mom.say=['Roman, no!','Watch out!','Honey, help!'][Math.floor(Math.random()*3)];G.mom.sayT=2}
+  if(G.mom.home&&G.mom.sayT<=0&&G.enemies.some(e=>onFloor(e,F-1)&&!e.carrying)&&Math.random()<dt*.3){G.mom.say=['Uh oh, a dad!','Roman, help!','Not now, honey!'][Math.floor(Math.random()*3)];G.mom.sayT=2}
   // projectiles
-  for(const b of G.proj){b.life-=dt;const tg=b.tg;if(tg.hp<=0){b.life=0;continue}const tx=tg.x,ty=tg.y-18*S,dx=tx-b.x,dy=ty-b.y,dd=Math.hypot(dx,dy);if(dd<10){hurt(tg,b.dmg);b.life=0;sparkle(b.x,b.y,5,'#bfe8ff')}else{b.x+=dx/dd*320*dt;b.y+=dy/dd*320*dt}}
+  for(const b of G.proj){b.life-=dt;const tg=b.tg;if(tg.hp<=0){b.life=0;continue}const tx=tg.x,ty=tg.y-18*S,dx=tx-b.x,dy=ty-b.y,dd=Math.hypot(dx,dy);if(dd<10){hurt(tg,b.dmg);b.life=0;sparkle(b.x,b.y,5,'#ff9cc0')}else{b.x+=dx/dd*320*dt;b.y+=dy/dd*320*dt}}
   G.proj=G.proj.filter(b=>b.life>0);
   // deaths
   for(const e of G.enemies)if(e.hp<=0&&!e.dead){
     e.dead=true;const E=ENEMIES[e.type];G.cookies+=E.reward;sparkle(e.x,e.y-20*S,E.boss?40:10,E.boss?'#ff7aa8':'#ffc94a');sfx('pop');
-    if(G.mom.carrier===e){G.mom.home=true;G.mom.carrier=null;sparkle(momX,yF(F-1)-40*S,20,'#ff7aa8');sfx('save');banner('Mama is safe! Back to the tower she goes.',false,2.5);G.mom.say='My hero!';G.mom.sayT=2;G.dad.say='Got you!';G.dad.sayT=2}
-    if(E.boss){G.dad.say='No more raids, buddy!';G.dad.sayT=3}
+    if(G.mom.carrier===e){G.mom.home=true;G.mom.carrier=null;sparkle(momX,yF(F-1)-40*S,20,'#ff7aa8');sfx('save');banner('Mommy is back! Date night is cancelled.',false,2.5);G.mom.say='Roman, my hero!';G.mom.sayT=2;G.dad.say='MINE!';G.dad.sayT=2}
+    if(E.boss){G.dad.say='Bye bye, Santa Dad!';G.dad.sayT=3}
+    popText(e.x,e.y-E.bh*S,pick(GIVEUP),'#fff6ec');
   }
   G.enemies=G.enemies.filter(e=>!e.dead);
   // win
@@ -633,8 +637,8 @@ function render(){
   drawLights(menuT);drawSnow(snowDt);
   if(!G){
     drawMom(momX,yF(F-1),S,{t,face:topEven?-1:1,wave:true,mood:'happy'});
-    drawDad(dadX,yF(F-1),S,{t,face:topEven?-1:1});
-    const rx=170+((t*30)%480);for(const [type,dx,w] of[['crawl',0,0],['walker',-70,1],['gift',-130,2],['hopper',-190,3]])drawToy({type,x:rx+dx,y:yF(0),face:1,wob:w,stun:0,sleep:0},t);
+    drawRoman(dadX,yF(F-1),S*1.25,{t,face:topEven?-1:1,still:true});
+    const rx=170+((t*30)%480);for(const [type,dx,w] of[['dad',0,0],['jogger',-70,1],['slipper',-130,2],['pogo',-190,3]])drawToy({type,x:rx+dx,y:yF(0),face:1,wob:w,stun:0,sleep:0},t);
     return;
   }
   // slots
@@ -660,7 +664,7 @@ function render(){
   const mface=topEven?-1:1;
   ell(dadX,yF(F-1)-1,16*S,4*S,'rgba(20,10,40,.25)');if(G.mom.home){ell(momX,yF(F-1)-1,16*S,4*S,'rgba(20,10,40,.22)')}
   if(G.mom.home)drawMom(momX,yF(F-1),S,{t:G.t,face:mface,mood:G.enemies.some(e=>onFloor(e,F-1))?'worried':'happy',wave:G.won});
-  drawDad(dadX,yF(F-1),S,{t:G.t,face:mface,tickle:G.dad.tickle,joke:G.dad.jokeT>0});
+  drawRoman(dadX,yF(F-1),S*1.25,{t:G.t,face:mface,still:!G.dad.tickle,raspberry:G.dad.tickle,cry:G.dad.jokeT>0});
   // enemies
   const es=[...G.enemies].sort((a,b)=>a.y-b.y);
   for(const e of es){
@@ -678,12 +682,14 @@ function render(){
     if(e.hp<e.max){const bw=30*S*(E.boss?2:1);rr(e.x-bw/2,top,bw,4,2,'rgba(0,0,0,.5)');rr(e.x-bw/2,top,bw*Math.max(0,e.hp/e.max),4,2,e.hp/e.max>.4?'#7be07b':'#ff6b6b')}
   }
   // projectiles
-  for(const b of G.proj){ctx.strokeStyle='rgba(200,240,255,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.stroke();circ(b.x-1.5,b.y-1.5,1.4,'#fff')}
+  for(const b of G.proj)drawPaci(b.x,b.y,.9);
+  for(const e of G.enemies)if(e.sayT>0&&e.say)sayBubble(e.x,e.y-ENEMIES[e.type].bh*S-4,e.say,150);
   // particles
   for(const p of G.parts){const a=Math.max(0,p.life/p.max);ctx.globalAlpha=a;
     if(p.k==='text'){ctx.font='700 15px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='rgba(30,15,50,.8)';ctx.strokeText(p.txt,p.x,p.y);ctx.fillStyle=p.col;ctx.fillText(p.txt,p.x,p.y)}
     else if(p.k==='spark')circ(p.x,p.y,2.2,p.col);
-    else if(p.k==='feather')ell(p.x,p.y,4,1.6,'#fff',p.life*6);
+    else if(p.k==='stink'){circ(p.x,p.y,4+(1-a)*6,'rgba(150,210,90,.55)')}
+    else if(p.k==='spit')ell(p.x,p.y,1.8,2.6,'#8fd3ff');
     else if(p.k==='note'){ctx.font='700 18px serif';ctx.fillStyle='#ffd1f0';ctx.textAlign='center';ctx.fillText('\u266A',p.x,p.y)}
     ctx.globalAlpha=1}
   // bubbles
@@ -695,7 +701,7 @@ function render(){
   if(G.banner){const b=G.banner,a=Math.min(1,b.t*3,(b.max-b.t)*4+.2);ctx.globalAlpha=a;
     ctx.font='600 17px Fredoka, sans-serif';const tw=Math.min(700,ctx.measureText(b.txt).width)+(b.roman?70:30);const bx=W/2-tw/2,by=12;
     rr(bx,by,tw,40,20,'rgba(30,18,60,.88)');ctx.strokeStyle='#ffc94a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx,by,tw,40,20);ctx.stroke();
-    if(b.roman){ctx.save();ctx.beginPath();ctx.arc(bx+26,by+20,17,0,7);ctx.clip();rr(bx+9,by+3,34,34,0,'#ffe0cc');drawRoman(bx+10,by+46,.95,{t:G.t,face:1});ctx.restore()}
+    if(b.roman){ctx.save();ctx.beginPath();ctx.arc(bx+26,by+20,17,0,7);ctx.clip();rr(bx+9,by+3,34,34,0,'#ffe0cc');drawDad(bx+26,by+53,.5,{t:G.t,face:1,style:{cape:false,hat:'santa'}});ctx.restore()}
     ctx.fillStyle='#fff6ec';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(b.txt,bx+(b.roman?52:15),by+21,700);ctx.globalAlpha=1}
   // break countdown
   if(!G.over&&G.breakT>0&&(G.wave<0||G.enemies.length===0)){ctx.font='600 15px Fredoka, sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(255,246,236,.85)';ctx.fillText(`Next wave in ${Math.ceil(G.breakT)}... place your traps!`,W/2,G.banner?70:30)}
@@ -708,21 +714,19 @@ const icons={};
 function makeIcon(fn,w=88,h=88){const c=document.createElement('canvas');c.width=w;c.height=h;const old=ctx;ctx=c.getContext('2d');fn();ctx=old;return c.toDataURL()}
 function buildIcons(){
   for(const k of Object.keys(TRAPS))icons[k]=makeIcon(()=>{if(k==='pillow')drawPillow(44,46,1.4,1);else if(k==='glove')drawTrap({kind:k,lvl:1,anim:0,dir:1},20,46,1.3,0);else if(TRAPS[k].layer==='wall')drawTrap({kind:k,lvl:1,anim:0,dir:1},34,48,1.6,0);else drawTrap({kind:k,lvl:1,anim:0},44,76,1.6,0)});
-  icons.dad=makeIcon(()=>{ctx.beginPath();ctx.arc(44,44,42,0,7);ctx.fillStyle='#ffe4ee';ctx.fill();ctx.save();ctx.beginPath();ctx.arc(44,44,42,0,7);ctx.clip();drawDad(44,150,1.45,{t:0,face:1});ctx.restore()});
-  icons.roman=makeIcon(()=>drawRoman(70,130,2.6,{t:0,face:1}),220,140);
-  icons.romanBoss=makeIcon(()=>drawRoman(70,140,2.6,{t:0,face:1,boss:true}),220,150);
+  icons.dad=makeIcon(()=>{circ(44,44,42,'#ffe4ee');babyHead(44,50,30,0,{cry:true,nohat:true})});
   icons.family=makeIcon(()=>{drawDad(70,150,1.5,{t:0,face:1});drawMom(150,150,1.5,{t:0,face:-1,mood:'happy',wave:true});drawRoman(205,150,1.5,{t:0,face:-1})},280,160);
-  icons.sad=makeIcon(()=>{drawRoman(60,150,1.7,{t:0,face:1});drawMom(110,95,1.3,{t:0,face:1,held:true,mood:'worried',rot:-.2});drawDad(220,150,1.5,{t:0,face:-1})},280,160);
+  icons.sad=makeIcon(()=>{drawRoman(55,195,1.7,{t:.2,face:1,still:true,cry:true});drawDad(200,195,1.1,{t:0,face:-1,style:{cape:false,hat:'none'}});drawMom(198,100,.95,{t:0,face:-1,held:true,mood:'happy',rot:.15})},300,200);
 }
 function buildBar(){
   document.body.classList.toggle('menu',!G);
-  if(!G){bar.innerHTML='<div class="chip" style="color:var(--soft)">Protect Mama from Roman\'s toy army!</div>';return}
+  if(!G){bar.innerHTML='<div class="chip" style="color:var(--soft)">Help Roman protect Mommy!</div>';return}
   bar.innerHTML=G.L.traps.map((k,i)=>`<button class="trap" data-trap="${k}" title="${TRAPS[k].desc} (key ${i+1})"><img src="${icons[k]}" alt=""><small>${TRAPS[k].name}</small><b>${TRAPS[k].cost}</b></button>`).join('')+
-   `<div class="grow"></div><button class="dad" id="bDad" title="Dad joke: every Roman groans and freezes (key D)"><img src="${icons.dad}" alt=""><span>Dad joke!<small id="dadTxt">Freeze everyone</small></span><i class="cool" id="dadCool"></i></button>`;
+   `<div class="grow"></div><button class="dad" id="bDad" title="Tantrum: Roman screams and every dad freezes (key T)"><img src="${icons.dad}" alt=""><span>Tantrum!<small id="dadTxt">Freeze every dad</small></span><i class="cool" id="dadCool"></i></button>`;
 }
 let lastUI='';
 function updateUI(force){
-  if(!G){hLevel.textContent="Roman's Christmas Raid";hWave.innerHTML='&nbsp;';hCookies.textContent='-';bNext.hidden=true;return}
+  if(!G){hLevel.textContent="Dad's Christmas Raid";hWave.innerHTML='&nbsp;';hCookies.textContent='-';bNext.hidden=true;return}
   const key=[G.li,G.wave,Math.floor(G.cookies),G.sel,G.over,Math.ceil(G.dad.cd),G.breakT>0,G.speed,soundOn,G.paused].join('|');
   if(!force&&key===lastUI)return;lastUI=key;
   hLevel.textContent=`Level ${G.li+1}: ${G.L.name}`;
@@ -732,7 +736,7 @@ function updateUI(force){
   bNext.hidden=!canNext;bNext.textContent=G.wave<0?'Start!':'Next wave';
   bSpeed.textContent=G.speed+'×';
   for(const b of bar.querySelectorAll('.trap')){const k=b.dataset.trap;b.disabled=G.cookies<TRAPS[k].cost;b.classList.toggle('sel',G.sel===k)}
-  const bd=$('bDad');if(bd){bd.disabled=G.dad.cd>0||G.over;$('dadCool').style.transform=`scaleX(${Math.max(0,G.dad.cd/dadCD())})`;$('dadTxt').textContent=G.dad.cd>0?`Ready in ${Math.ceil(G.dad.cd)}s`:'Freeze everyone'}
+  const bd=$('bDad');if(bd){bd.disabled=G.dad.cd>0||G.over;$('dadCool').style.transform=`scaleX(${Math.max(0,G.dad.cd/dadCD())})`;$('dadTxt').textContent=G.dad.cd>0?`Ready in ${Math.ceil(G.dad.cd)}s`:'Freeze every dad'}
 }
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;ac();
   if(b.id==='bDad'){dadJoke();updateUI(true);return}
@@ -792,7 +796,7 @@ pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||!
 document.addEventListener('keydown',e=>{
   if(!G||G.over)return;
   if(e.key==='Escape'){G.sel=null;closePop();updateUI(true)}
-  else if(e.key==='d'||e.key==='D'){dadJoke();updateUI(true)}
+  else if(/^[tTdD]$/.test(e.key)){dadJoke();updateUI(true)}
   else if(e.key===' '&&!bNext.hidden){e.preventDefault();bNext.click()}
   else if(/^[1-7]$/.test(e.key)){const k=G.L.traps[+e.key-1];if(k){G.sel=G.sel===k?null:k;updateUI(true)}}
 });
@@ -802,7 +806,7 @@ function show(html){ov.innerHTML=html;ov.hidden=false;screen='overlay'}
 function hide(){ov.hidden=true;ov.innerHTML=''}
 const starStr=n=>`<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
 function showTitle(){G=null;setLayout(4);buildBar();updateUI(true);
-  show(`<div class="card"><h1>Roman's Christmas Raid</h1><div class="row"><button class="big" data-act="levels">Play</button></div></div>`)}
+  show(`<div class="card"><h1>Dad's Christmas Raid</h1><div class="row"><button class="big" data-act="levels">Play</button></div></div>`)}
 function showLevels(){
   show(`<div class="card"><div class="levels">${LEVELS.map((L,i)=>{const lock=i+1>save.unlocked;return `<button class="lv" data-act="intro" data-l="${i}" ${lock?'disabled':''}><b>${i+1}</b><span>${lock?'Locked':L.name}</span>${starStr(save.stars[i]||0)}</button>`}).join('')}</div><div class="row"><button data-act="title">Back</button><button data-act="shop">Workshop · ${save.gifts} presents</button></div></div>`)}
 function showShop(){
@@ -812,9 +816,9 @@ function showIntro(li){
   show(`<div class="card"><h2>Level ${li+1}: ${L.name}</h2>${nw.length?`<div class="newrow">${nw.map(k=>`<span><img src="${icons[k]}" alt="">New: ${TRAPS[k].name}</span>`).join('')}</div>`:''}<div class="row"><button data-act="levels">Back</button><button class="big" data-act="play" data-l="${li}">Go!</button></div></div>`)}
 function showWin(){
   const last=G.li===LEVELS.length-1;
-  show(`<div class="card"><img class="portrait" src="${icons.family}" alt=""><h2>${last?'Merry Christmas!':'Mama is safe!'}</h2><div style="font-size:30px;line-height:1">${starStr(G.stars)}</div><p style="margin:4px 0 0;color:var(--gold);font-weight:600">+${G.earned} presents for the workshop</p><div class="row"><button data-act="levels">Levels</button><button data-act="play" data-l="${G.li}">Replay</button>${last?'':`<button class="big" data-act="intro" data-l="${G.li+1}">Next</button>`}</div></div>`)}
+  show(`<div class="card"><img class="portrait" src="${icons.family}" alt=""><h2>${last?'Merry Christmas, Roman!':'Mommy stays with Roman!'}</h2><div style="font-size:30px;line-height:1">${starStr(G.stars)}</div><p style="margin:4px 0 0;color:var(--gold);font-weight:600">+${G.earned} presents for the workshop</p><div class="row"><button data-act="levels">Levels</button><button data-act="play" data-l="${G.li}">Replay</button>${last?'':`<button class="big" data-act="intro" data-l="${G.li+1}">Next</button>`}</div></div>`)}
 function showLose(){
-  show(`<div class="card"><img class="portrait" src="${icons.sad}" alt=""><h2>Roman got Mama!</h2><div class="row"><button data-act="levels">Levels</button><button class="big" data-act="play" data-l="${G.li}">Try again</button></div></div>`)}
+  show(`<div class="card"><img class="portrait" src="${icons.sad}" alt=""><h2>Date night! Dad got Mommy!</h2><div class="row"><button data-act="levels">Levels</button><button class="big" data-act="play" data-l="${G.li}">Try again</button></div></div>`)}
 function showPause(){
   show(`<div class="card"><h2>Paused</h2><div class="row"><button data-act="levels">Levels</button><button data-act="play" data-l="${G.li}">Restart</button><button class="big" data-act="resume">Resume</button></div></div>`)}
 ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;ac();startMusic();const a=b.dataset.act,l=+b.dataset.l;
@@ -838,7 +842,7 @@ function frame(now){
 window.claude?.hot?.snapshot?.(()=>({save}));
 function start(){resize();buildIcons();syncToggles();showTitle();requestAnimationFrame(frame)}
 (document.fonts?document.fonts.load('600 16px Fredoka').catch(()=>{}):Promise.resolve()).finally(()=>window.claude?.hot?.ready?window.claude.hot.ready(start):start());
-window.__rr={icon:n=>{const c=document.createElement('canvas');c.width=c.height=n;const old=ctx;ctx=c.getContext('2d');const g=ctx.createLinearGradient(0,0,0,n);g.addColorStop(0,'#3d2766');g.addColorStop(1,'#d9577e');ctx.fillStyle=g;ctx.fillRect(0,0,n,n);const k=n/100;for(let i=0;i<14;i++)circ((i*37%100)*k,(i*23%60)*k,1.2*k,'rgba(255,255,255,.8)');ell(50*k,92*k,60*k,14*k,'#f4f7ff');drawRoman(30*k,90*k,1.4*k,{t:0,face:1,boss:true});ctx=old;return c.toDataURL('image/png')},get G(){return G},newGame,startWave,LEVELS,TRAPS,setSpeed:n=>G&&(G.speed=n)};
+window.__rr={icon:n=>{const c=document.createElement('canvas');c.width=c.height=n;const old=ctx;ctx=c.getContext('2d');const g=ctx.createLinearGradient(0,0,0,n);g.addColorStop(0,'#3d2766');g.addColorStop(1,'#d9577e');ctx.fillStyle=g;ctx.fillRect(0,0,n,n);const k=n/100;for(let i=0;i<14;i++)circ((i*37%100)*k,(i*23%60)*k,1.2*k,'rgba(255,255,255,.8)');ell(50*k,92*k,60*k,14*k,'#f4f7ff');drawRoman(30*k,90*k,1.4*k,{t:0,face:1});ctx=old;return c.toDataURL('image/png')},get G(){return G},newGame,startWave,LEVELS,TRAPS,setSpeed:n=>G&&(G.speed=n)};
 }
 </script>
 </body>
