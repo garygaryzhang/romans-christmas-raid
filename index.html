@@ -1017,12 +1017,15 @@ function update(dt){
    const car=G.mom.carrier;if(!car)r.dash=false;
    let lead=car;if(!lead){for(const e of G.enemies)if(e.hp>0&&!(e.climb>0)&&(!lead||e.d>lead.d))lead=e}
    const goal=r.dash?car.d:lead?Math.min(home,lead.carrying?lead.d+40:lead.d+110):home;
-   const dd=goal-r.d,sp=r.dash?520:72;r.walk=Math.abs(dd)>3;if(r.walk)r.d=Math.max(0,Math.min(pathLen,r.d+Math.sign(dd)*Math.min(Math.abs(dd),sp*dt)));
-   const q=posAt(r.d);if(r.walk)r.face=Math.sign(q.x-r.x)||r.face;r.x=q.x;r.y=q.y;r.seg=q.seg;
+   const dd=goal-r.d,v=r.dash?Math.sign(dd)*Math.min(520,Math.abs(dd)/dt):Math.sign(dd)*Math.min(72,Math.abs(dd)*2.5);
+   r.d=Math.max(0,Math.min(pathLen,r.d+v*dt));const av=Math.abs(v);r.walk=r.walk?av>4:av>10;
+   const q=posAt(r.d),mx=q.x-r.x;r.x=q.x;r.y=q.y;r.seg=q.seg;
+   const watch=!r.dash&&lead&&!r.seg.stair&&onFloor(lead,r.seg.floor)?lead:null;
+   if(watch){if(Math.abs(watch.x-r.x)>8)r.face=Math.sign(watch.x-r.x)}else if(r.walk&&Math.abs(mx)>.05)r.face=Math.sign(mx);
    if(r.dash){if(Math.random()<dt*30)part({k:'spark',x:r.x-r.face*10*S,y:r.y-8*S,vx:-r.face*60,vy:-20,col:'#fff',life:.35,max:.35});
      if(Math.abs(r.d-car.d)<20)romanRescue(car)}
-   let tg=null,bd=110;if(!r.seg.stair)for(const e of G.enemies)if(onFloor(e,r.seg.floor)&&e.hp>0){const d=Math.abs(e.x-r.x);if(d<bd){bd=d;tg=e}}
-   if(tg){G.dad.tickle=true;if(!r.walk||r.dash)r.face=Math.sign(tg.x-r.x)||r.face;
+   let tg=null,bd=120;if(!r.seg.stair)for(const e of G.enemies)if(onFloor(e,r.seg.floor)&&e.hp>0&&(e.carrying||(onFloor(e,F-1)&&Math.abs(e.x-momX)<140))){const d=Math.abs(e.x-r.x);if(d<bd){bd=d;tg=e}}
+   if(tg){G.dad.tickle=true;if(!r.dash&&Math.abs(tg.x-r.x)>8)r.face=Math.sign(tg.x-r.x);
      if(G.dad.throwCd<=0&&!r.dash){const sx=r.x+r.face*8*S,sy=r.y-48*S;
        G.toys.push({sx,sy,x:sx,y:sy,tg,t:0,dur:.32+bd/900,kind:G.dad.nextToy,rot:0,dmg:8*(1+.25*save.up.dad)});
        G.dad.nextToy=pick(['duck','block','ball','bear']);G.dad.throwCd=1;G.dad.throwT=.32;sfx('toss')}}}
