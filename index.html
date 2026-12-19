@@ -135,7 +135,7 @@ body.menu #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1
 <script>
 {
 // ---------- constants & data ----------
-const W=960,H=480,GROUND=452,XL=100,XR=860,ST=60;
+const W=960,H=480,GROUND=452,XL=56,XR=904,ST=60;
 const TRAPS={
   lego:{name:'Lego bricks',cost:40,layer:'floor',desc:'MY FOOT! Hurts every dad who steps on it, extra on spilled milk.'},
   honey:{name:'Spilled milk',cost:45,layer:'floor',desc:'Slippery! Slows dads down, even when they are carrying Mommy.'},
@@ -237,16 +237,16 @@ function resize(){const w=cv.clientWidth||960,h=cv.clientHeight||480;dpr=Math.mi
 const resizeObs=new ResizeObserver(resize);resizeObs.observe(cv);
 
 // ---------- layout ----------
-const NS=5,SX0=220,SDX=130;let F=3,FH=100,S=1,segs=[],pathLen=0,slots=[],momX=835,dadX=770,topY=100,topEven=true;
+const NS=5,SX0=200,SDX=150;let F=3,FH=100,S=1,segs=[],pathLen=0,slots=[],momX=835,dadX=770,topY=100,topEven=true;
 const yF=f=>GROUND-f*FH,wallY=f=>GROUND-f*FH-FH*.5,gloveY=f=>GROUND-f*FH-26*S;
 function setLayout(floors){
   F=floors;FH=Math.min(140,(GROUND-95)/F);S=FH/104;topY=yF(F-1)-FH;topEven=(F-1)%2===0;
   segs=[];let d=0;
   const add=(x1,y1,x2,y2,floor,stair)=>{const len=Math.hypot(x2-x1,y2-y1);segs.push({x1,y1,x2,y2,floor,stair,len,d0:d});d+=len};
-  for(let f=0;f<F;f++){const even=f%2===0,y=yF(f),sx=f===0?20:(even?XL:XR);
+  for(let f=0;f<F;f++){const even=f%2===0,y=yF(f),sx=f===0?0:(even?XL:XR);
     if(f<F-1){const ex=even?XR-ST:XL+ST;add(sx,y,ex,y,f,false);add(ex,y,even?XR:XL,yF(f+1),f,true)}
-    else{momX=even?815:145;add(sx,y,momX+(even?-36:36),y,f,false)}}
-  pathLen=d;dadX=momX+(topEven?-64:64);
+    else{momX=even?XR-44:XL+44;add(sx,y,momX+(even?-36:36),y,f,false)}}
+  pathLen=d;dadX=momX+(topEven?-52:52);
   slots=[];for(let f=0;f<F;f++){slots[f]=[];for(let i=0;i<NS;i++){const x=SX0+i*SDX;if(f===F-1&&Math.abs(x-momX)<130)continue;slots[f].push({i,x})}}
   bgCache=null;
 }
@@ -531,24 +531,24 @@ function drawBG(){
   rr(L0,GROUND,WW,H-GROUND+OYB+4,0,'#3f2e2a');rr(L0,GROUND-3,WW,10,5,'#f4f7ff');for(let x=Math.floor(L0/46)*46;x<L0+WW;x+=46)ell(x+20,GROUND+2,26,5,'#ffffff');
   // castle shell
   const cTop=topY;
-  rr(60,cTop-6,840,GROUND-cTop+6,0,'#5d4a86');
+  rr(16,cTop-6,928,GROUND-cTop+6,0,'#5d4a86');
   // tower on mom side
   const tx=momX;rr(tx-56,cTop-48,112,52,0,'#5d4a86');
   for(let i=0;i<5;i++)rr(tx-56+i*24,cTop-60,14,14,2,'#5d4a86');
   poly([tx-64,cTop-58,tx,cTop-120>4?cTop-120:4,tx+64,cTop-58],'#d9577e');
   line(tx,Math.max(4,cTop-120),tx,Math.max(-14,cTop-140),'#ddd',2);
   // battlements
-  for(let x=60;x<900;x+=30){if(Math.abs(x+7-tx)<64)continue;rr(x,cTop-20,16,16,2,'#5d4a86');rr(x-1,cTop-23,18,6,3,'#f4f7ff')}rr(58,cTop-9,844,5,2.5,'#f4f7ff');
+  for(let x=18;x<936;x+=30){if(Math.abs(x+7-tx)<64)continue;rr(x,cTop-20,16,16,2,'#5d4a86');rr(x-1,cTop-23,18,6,3,'#f4f7ff')}rr(14,cTop-9,932,5,2.5,'#f4f7ff');
   for(let i=0;i<5;i++)rr(tx-57+i*24,cTop-63,16,5,2.5,'#f4f7ff');
   // floors
   for(let f=0;f<F;f++){
     const y=yF(f),top=y-FH+8;
-    rr(74,top,812,FH-8,0,f%2?'#8a76ad':'#8f7cb3');
+    rr(30,top,900,FH-8,0,f%2?'#8a76ad':'#8f7cb3');
     // bricks
     ctx.strokeStyle='rgba(60,40,100,.18)';ctx.lineWidth=1;
-    for(let by=top+14;by<y;by+=14){ctx.beginPath();ctx.moveTo(74,by);ctx.lineTo(886,by);ctx.stroke();for(let bx=74+((by/14)%2)*20;bx<886;bx+=40){ctx.beginPath();ctx.moveTo(bx,by-14);ctx.lineTo(bx,by);ctx.stroke()}}
+    for(let by=top+14;by<y;by+=14){ctx.beginPath();ctx.moveTo(30,by);ctx.lineTo(930,by);ctx.stroke();for(let bx=30+((by/14)%2)*20;bx<930;bx+=40){ctx.beginPath();ctx.moveTo(bx,by-14);ctx.lineTo(bx,by);ctx.stroke()}}
     // windows
-    for(const wx of[320,480,640]){if(f===F-1&&Math.abs(wx-momX)<160)continue;const wh=Math.min(36,FH*.38),wy=top+FH*.14;rr(wx-12,wy,24,wh,[12,12,2,2],'#2a1c55');rr(wx-12,wy,24,wh,[12,12,2,2],'rgba(255,220,150,.08)');line(wx,wy+2,wx,wy+wh,'#5d4a86',2);circ(wx+5,wy+8,1.2,'#fff')}
+    for(const wx of[300,480,660]){if(f===F-1&&Math.abs(wx-momX)<160)continue;const wh=Math.min(36,FH*.38),wy=top+FH*.14;rr(wx-12,wy,24,wh,[12,12,2,2],'#2a1c55');rr(wx-12,wy,24,wh,[12,12,2,2],'rgba(255,220,150,.08)');line(wx,wy+2,wx,wy+wh,'#5d4a86',2);circ(wx+5,wy+8,1.2,'#fff')}
     // lamp glow
     const lg=ctx.createRadialGradient(400,top+18,2,400,top+18,70);lg.addColorStop(0,'rgba(255,210,130,.35)');lg.addColorStop(1,'rgba(255,210,130,0)');ctx.fillStyle=lg;ctx.fillRect(330,top,140,FH);
     circ(400,top+16,4,'#ffd98a');
@@ -558,11 +558,11 @@ function drawBG(){
   for(let f=0;f<=F;f++){const y=yF(f);let gap=null;if(f>0){const below=f-1;gap=below%2===0?[XR-ST,XR+2]:[XL-2,XL+ST]}
     const draw=(a,b)=>{rr(a,y,b-a,7,1,'#7a4b2e');rr(a,y,b-a,2,1,'#9c6a44')};
     if(f===F)continue;
-    if(gap){draw(74,gap[0]);draw(gap[1],886)}else draw(60,900)}
+    if(gap){draw(30,gap[0]);draw(gap[1],930)}else draw(16,944)}
   // stairs
   for(const sg of segs){if(!sg.stair)continue;const n=6;for(let i=0;i<n;i++){const x=sg.x1+(sg.x2-sg.x1)*(i/n),w=(sg.x2-sg.x1)/n,yt=sg.y1+(sg.y2-sg.y1)*((i+1)/n);rr(Math.min(x,x+w),yt,Math.abs(w)+.5,sg.y1-yt,0,'#6b3f25');rr(Math.min(x,x+w),yt,Math.abs(w)+.5,3,0,'#a8754d')}}
   // door
-  rr(60,GROUND-62*Math.max(.8,S),14,62*Math.max(.8,S),0,'#2a1a14');
+  rr(16,GROUND-62*Math.max(.8,S),14,62*Math.max(.8,S),0,'#2a1a14');
   // mom's room decor
   const my=yF(F-1);
   ell(momX,my-1,52,6,'#e76a97');ell(momX,my-1,40,4,'#ff9cc0');
@@ -574,7 +574,7 @@ function drawBG(){
    rr(-24,-11,12,11,1,'#e0283f');rr(-19,-11,2,11,0,'#ffc94a');rr(13,-9,11,9,1,'#2f6fd0');rr(18,-9,2,9,0,'#fff');rr(-6,-8,10,8,1,'#ff7aa8');
    ctx.restore()}
   // outer wall edges
-  rr(60,cTop-6,14,GROUND-cTop+6-62*Math.max(.8,S),0,'#4c3b72');rr(886,cTop-6,14,GROUND-cTop+6,0,'#4c3b72');
+  rr(16,cTop-6,14,GROUND-cTop+6-62*Math.max(.8,S),0,'#4c3b72');rr(930,cTop-6,14,GROUND-cTop+6,0,'#4c3b72');
   // flag
   const fy2=Math.max(-14,cTop-140);poly([momX,fy2,momX+(topEven?-24:24),fy2+7,momX,fy2+14],'#ff7aa8');
 }
@@ -600,7 +600,7 @@ function yetiTick(dt){
     if(!G)yetiMood('wave',1.6,pick(["Hi! I'm Snowy!","Let's play!","Brrr, cozy!"]));
     else if(!G.over&&YETI.st==='idle'){const busy=G.enemies.length>0;yetiMood(busy?'cheer':'wave',1.2,pick(busy?["Get 'em, Roman!","Not on my roof!","Go home, dads!","I see you, Dad!"]:["Build more traps!","Ready when you are!","I love this castle!"]),.8)}}
 }
-function yetiPos(){const cTop=topY,k=Math.max(.75,Math.min(1.55,(cTop+OYT-14)/108));return{x:momX>480?150+28*k:810-28*k,y:cTop-18,k}}
+function yetiPos(){const cTop=topY,k=Math.max(.75,Math.min(1.2,(cTop+OYT-14)/108));return{x:momX>480?110+28*k:850-28*k,y:cTop-18,k}}
 function drawYeti(t){
   const {x,y,k}=yetiPos(),st=YETI.st,a=YETI.t;
   let hop=0,shk=0,sw=Math.sin(t*3)*4,br=Math.sin(t*2.2)*.02;
@@ -844,10 +844,10 @@ const flakes=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,r
 function drawLights(t){
   const cols=['#ff4d6d','#ffd84a','#4dd0ff','#7dff8a','#ff9cf0'];
   for(let f=0;f<F;f++){const y=yF(f)-FH+10;ctx.strokeStyle='rgba(30,60,30,.7)';ctx.lineWidth=1;ctx.beginPath();
-    for(let x=78;x<=882;x+=4){const yy=y+Math.abs(Math.sin((x-78)/67*Math.PI))*7;x===78?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke();
-    for(let i=0,x=95;x<880;x+=33,i++){const yy=y+Math.abs(Math.sin((x-78)/67*Math.PI))*7+3,on=.55+.45*Math.sin(t*3+i*1.7+f);ctx.globalAlpha=on;circ(x,yy,2.6,cols[(i+f)%5]);ctx.globalAlpha=on*.25;circ(x,yy,6,cols[(i+f)%5]);ctx.globalAlpha=1}}
+    for(let x=34;x<=926;x+=4){const yy=y+Math.abs(Math.sin((x-34)/67*Math.PI))*7;x===34?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke();
+    for(let i=0,x=51;x<924;x+=33,i++){const yy=y+Math.abs(Math.sin((x-34)/67*Math.PI))*7+3,on=.55+.45*Math.sin(t*3+i*1.7+f);ctx.globalAlpha=on;circ(x,yy,2.6,cols[(i+f)%5]);ctx.globalAlpha=on*.25;circ(x,yy,6,cols[(i+f)%5]);ctx.globalAlpha=1}}
 }
-function drawSnow(dt){const L0=-OX,WW=W+2*OX;for(const fl of flakes){fl.y+=fl.v*dt;fl.x+=Math.sin(fl.p+fl.y/40)*.3;if(fl.y>H+OYB){fl.y=-OYT-4;fl.x=L0+Math.random()*WW}if(fl.x<L0-5||fl.x>L0+WW+5)fl.x=L0+Math.random()*WW;const inside=fl.x>60&&fl.x<900&&fl.y>topY-10&&fl.y<GROUND;if(!inside)circ(fl.x,fl.y,fl.r,'rgba(255,255,255,.85)')}}
+function drawSnow(dt){const L0=-OX,WW=W+2*OX;for(const fl of flakes){fl.y+=fl.v*dt;fl.x+=Math.sin(fl.p+fl.y/40)*.3;if(fl.y>H+OYB){fl.y=-OYT-4;fl.x=L0+Math.random()*WW}if(fl.x<L0-5||fl.x>L0+WW+5)fl.x=L0+Math.random()*WW;const inside=fl.x>16&&fl.x<944&&fl.y>topY-10&&fl.y<GROUND;if(!inside)circ(fl.x,fl.y,fl.r,'rgba(255,255,255,.85)')}}
 let snowDt=0;
 function render(){
   ensureBG();
@@ -859,7 +859,7 @@ function render(){
   drawLights(menuT);drawSnow(snowDt);
   if(!G){
     drawMom(momX,yF(F-1),S,{t,face:topEven?-1:1,wave:true,mood:'happy'});
-    drawRoman(dadX,yF(F-1),S*1.25,{t,face:topEven?-1:1,still:true});
+    drawRoman(dadX,yF(F-1),S*.7,{t,face:topEven?-1:1,still:true});
     drawYeti(t);
     const rx=170+((t*30)%480);for(const [type,dx,w] of[['dad',0,0],['cat',-60,1],['dad',-120,2],['cat',-175,3]])drawToy({type,x:rx+dx,y:yF(0),face:1,wob:w,stun:0,sleep:0},t);
     return;
@@ -891,7 +891,7 @@ function render(){
   const mface=topEven?-1:1;
   ell(dadX,yF(F-1)-1,16*S,4*S,'rgba(20,10,40,.25)');if(G.mom.home){ell(momX,yF(F-1)-1,16*S,4*S,'rgba(20,10,40,.22)')}
   if(G.mom.home)drawMom(momX,yF(F-1),S,{t:G.t,face:mface,mood:G.enemies.some(e=>onFloor(e,F-1))?'worried':'happy',wave:G.won});
-  drawRoman(dadX,yF(F-1),S*1.25,{t:G.t,face:mface,still:!G.dad.tickle,raspberry:G.dad.tickle,cry:G.dad.jokeT>0});
+  drawRoman(dadX,yF(F-1),S*.7,{t:G.t,face:mface,still:!G.dad.tickle,raspberry:G.dad.tickle,cry:G.dad.jokeT>0});
   // enemies
   const es=[...G.enemies].sort((a,b)=>a.y-b.y);
   for(const e of es){
@@ -921,8 +921,8 @@ function render(){
     ctx.globalAlpha=1}
   // bubbles
   const top=yF(F-1);
-  if(G.dad.jokeT>0)sayBubble(dadX,top-112*S,G.dad.joke,230);
-  else if(G.dad.sayT>0&&G.dad.say)sayBubble(dadX,top-112*S,G.dad.say);
+  if(G.dad.jokeT>0)sayBubble(dadX,top-62*S,G.dad.joke,230);
+  else if(G.dad.sayT>0&&G.dad.say)sayBubble(dadX,top-62*S,G.dad.say);
   if(G.mom.sayT>0&&G.mom.say){if(G.mom.home)sayBubble(momX,top-110*S,G.mom.say,140);else if(G.mom.carrier){const c=G.mom.carrier,ce=ENEMIES[c.type];sayBubble(ce.cat?c.x-c.face*30*S:c.x,c.y-(ce.cat?110:ce.ch+60)*S,G.mom.say,140)}}
   // banner
   if(G.banner){const b=G.banner,a=Math.min(1,b.t*3,(b.max-b.t)*4+.2);ctx.globalAlpha=a;
@@ -964,7 +964,7 @@ function updateUI(force){
   bNext.hidden=!canNext;bNext.textContent=G.wave<0?'Start!':'Next wave';
   bSpeed.textContent=G.speed+'×';
   for(const b of bar.querySelectorAll('.trap')){const k=b.dataset.trap;b.disabled=G.cookies<TRAPS[k].cost;b.classList.toggle('sel',G.sel===k)}
-  const bd=$('bDad');if(bd){bd.disabled=G.dad.cd>0||G.over;$('dadCool').style.transform=`scaleX(${Math.max(0,G.dad.cd/dadCD())})`;$('dadTxt').textContent=G.dad.cd>0?`Ready in ${Math.ceil(G.dad.cd)}s`:'Freeze every dad'}
+  const bd=$('bDad');if(bd){bd.disabled=G.dad.cd>0||G.over;$('dadCool').style.transform=`scaleX(${Math.max(0,G.dad.cd/dadCD())})`;$('dadTxt').textContent=G.dad.cd>0?`Ready in ${Math.ceil(G.dad.cd)}s`:'Freeze everyone'}
 }
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;ac();
   if(b.id==='bDad'){dadJoke();updateUI(true);return}
