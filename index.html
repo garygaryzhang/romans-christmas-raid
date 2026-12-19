@@ -149,25 +149,28 @@ const TRAPS={
 };
 const UHP={nut:240,dino:150};
 const ENEMIES={
-  dad:{name:'Regular Dad',hp:110,spd:42,reward:8,ch:86,bh:106},
+  dad:{name:'Regular Dad',hp:110,spd:28,reward:8,ch:86,bh:106},
   jogger:{name:'Jogging Dad',hp:70,spd:86,reward:7,ch:86,bh:100},
   slipper:{name:'Slipper Dad',hp:300,spd:30,reward:14,legoImmune:true,ch:86,bh:100},
   pogo:{name:'Pogo Dad',hp:95,spd:58,reward:10,jumps:true,ch:100,bh:122},
-  cat:{name:'Ricca the cat',hp:75,spd:50,reward:8,cat:true,ch:0,bh:52},
-  boss:{name:'Big Dad',hp:2600,spd:19,reward:150,boss:true,ch:108,bh:128}
+  cat:{name:'Ricca the cat',hp:75,spd:34,reward:8,cat:true,ch:0,bh:52},
+  boss:{name:'Big Dad',hp:2600,spd:14,reward:150,boss:true,ch:108,bh:128}
 };
 const LEVELS=[
   {name:"Honey, I'm home!",floors:2,cookies:120,hpMul:1.5,traps:['lego','bubble','nut'],
-   waves:[[['dad',4,2.2]],[['dad',6,1.8]],[['dad',8,1.4]]]},
+   waves:[['dd','dd'],['dd','dd','dd'],['dd','dd','dd']]},
   {name:'Here, kitty kitty',floors:3,cookies:140,hpMul:1.8,traps:['lego','honey','bubble','glove','nut','dino'],foe:'cat',
-   waves:[[['dad',5,1.8]],[['cat',3,2.4],['dad',4,1.8]],[['dad',6,1.4],['cat',4,1.8]]]},
+   waves:[['dd','dd1'],['dc','dd1','cc'],['dd','dc1','dd','cc1']]},
   {name:"Ricca's big leap",floors:3,cookies:180,hpMul:2,traps:['lego','honey','bubble','glove','pillow','nut','dino'],
-   waves:[[['dad',5,1.6],['cat',2,2]],[['cat',5,1.5],['dad',5,1.5]],[['dad',7,1.2],['cat',6,1.3]]]},
+   waves:[['dc','dd1','cc'],['dd','cc1','dc','dd1'],['dc','cc1','dd','dc1','cc']]},
   {name:'Dad and cat team',floors:4,cookies:220,hpMul:2.1,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby','nut','dino'],
-   waves:[[['cat',5,1.5],['dad',5,1.5]],[['dad',7,1.2],['cat',6,1.2]],[['cat',8,1],['dad',8,1]]]},
+   waves:[['dd','dc1','cc2'],['dc','dd2','cc1','dd'],['dd1','cc','dc2','dd','cc1']]},
   {name:'Big Dad',floors:5,cookies:300,hpMul:2.2,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby','nut','dino'],foe:'boss',
-   waves:[[['dad',7,1.2],['cat',5,1.3]],[['cat',8,1],['dad',8,1]],[['dad',5,1.2],['boss',1,3],['cat',7,1],['dad',6,1]]]}
+   waves:[['dc','dd1','cc2'],['dd','dc2','cc1','dd'],['dd','cc1','B','dd2','dc','cc1']]}
 ];
+const BATCH_KEY={d:'dad',c:'cat',B:'boss'};
+function parseBatch(str){const m=str.match(/^([a-zA-Z]+)(\d?)$/);return{types:[...m[1]].map(ch=>BATCH_KEY[ch]),f:+(m[2]||0)}}
+for(const L of LEVELS){L.entries=[...new Set(L.waves.flat().map(b=>parseBatch(b).f))].filter(f=>f>0)}
 const UPGRADES=[
   {id:'ck',name:'Cookie jar',desc:'+25 starting cookies',costs:[30,50,70,90]},
   {id:'tp',name:'Trap workshop',desc:'+10% trap power',costs:[40,70,110]},
@@ -312,9 +315,10 @@ function drawDad(x,y,s,o){
   const tk=o.tickle?Math.sin(o.t*30)*.35:0,arm=st.robe?'#8fc3e8':st.coat;
   let a1=o.tickle?-1.2+tk:.2+wk*.5,a2=o.tickle?-1.5-tk:o.joke?-2.6:-.2-wk*.5;
   if(st.pump){a1=-1+wk*.9;a2=-1-wk*.9}
-  const holds=o.wpn&&!o.tickle&&!o.joke&&!o.ouch;let wAbs=.35;
+  const holds=o.wpn&&!o.tickle&&!o.joke&&!o.ouch&&!o.climb;let wAbs=.35;
   if(holds){const p=o.swing||0;if(p>0){a2=p<.3?-.9-1.8*(p/.3):-2.7+2.7*((p-.3)/.7);wAbs=a2+Math.PI}else a2=-.9+wk*.15}
   if(o.ouch){a1=-2.7;a2=-2.5}
+  if(o.climb){const c=Math.sin(o.t*10);a1=-2.9+c*.35;a2=-2.9-c*.35}
   ctx.save();ctx.translate(-12,-47+b);ctx.rotate(a1);rr(-3.5,0,7,22,3,arm);circ(0,23,3.6,'#e9c39f');
   if(st.mug&&!o.ouch){rr(-5,20,10,11,2,'#fff');ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-6,25,3,1.6,4.7);ctx.stroke();rr(-4,21,8,2,1,'#6b3f25')}
   ctx.restore();
@@ -425,7 +429,7 @@ function drawCat(x,y,s,o){
 function drawToy(e,t){
   if(ENEMIES[e.type].cat){drawCat(e.x,e.y,S*1.15,{t:t+e.wob,face:e.face,walk:!(e.stun>0||e.sleep>0)&&!e.blocked,dizzy:e.stun>0,sleep:e.sleep>0,ouch:e.ouch>0,leap:e.leap>0?1-e.leap/.5:0});return}
   const E=ENEMIES[e.type],s=S*(E.boss?1.55:.95),tt=t+e.wob,moving=!(e.stun>0||e.sleep>0);
-  const o={wpn:e.wpn,swing:e.swing>0?1-e.swing/.4:0,t:tt,face:e.face,walk:moving&&e.type!=='pogo'&&!e.blocked,walkSpd:e.type==='jogger'?16:9,dizzy:e.stun>0,sleep:e.sleep>0,ouch:e.ouch>0,style:DAD_STYLES[e.type]};
+  const o={climb:e.climb>0,wpn:e.wpn,swing:e.swing>0?1-e.swing/.4:0,t:tt,face:e.face,walk:moving&&e.type!=='pogo'&&!e.blocked||e.climb>0,walkSpd:e.type==='jogger'?16:9,dizzy:e.stun>0,sleep:e.sleep>0,ouch:e.ouch>0,style:DAD_STYLES[e.type]};
   if(e.type==='pogo'){
     const hop=moving?Math.abs(Math.sin(tt*6))*16:0;
     ctx.save();ctx.translate(e.x,e.y-hop*s);
@@ -559,6 +563,12 @@ function drawBG(){
     const draw=(a,b)=>{rr(a,y,b-a,7,1,'#7a4b2e');rr(a,y,b-a,2,1,'#9c6a44')};
     if(f===F)continue;
     if(gap){draw(30,gap[0]);draw(gap[1],930)}else draw(16,944)}
+  // side entrances: open doorway + ladder outside the wall
+  for(const f of (G?G.L.entries:[])||[]){const right=f%2===1,wx=right?930:16,y=yF(f),dh=Math.min(FH-10,70*Math.max(.8,S));
+    rr(wx,y-dh,14,dh,[6,6,0,0],'#1d1238');rr(wx,y-2,14,3,1,'#7a4b2e');
+    const lx=right?946:2,top=y-dh*.35;
+    for(const rx of[lx,lx+12])rr(rx,top,3,GROUND-top,1.5,'#8a5a36');
+    for(let ry=GROUND-8;ry>top+2;ry-=11)rr(lx,ry,15,2.6,1.2,'#a8744a')}
   // stairs
   for(const sg of segs){if(!sg.stair)continue;const n=6;for(let i=0;i<n;i++){const x=sg.x1+(sg.x2-sg.x1)*(i/n),w=(sg.x2-sg.x1)/n,yt=sg.y1+(sg.y2-sg.y1)*((i+1)/n);rr(Math.min(x,x+w),yt,Math.abs(w)+.5,sg.y1-yt,0,'#6b3f25');rr(Math.min(x,x+w),yt,Math.abs(w)+.5,3,0,'#a8754d')}}
   // door
@@ -579,8 +589,8 @@ function drawBG(){
   const fy2=Math.max(-14,cTop-140);poly([momX,fy2,momX+(topEven?-24:24),fy2+7,momX,fy2+14],'#ff7aa8');
 }
 function ensureBG(){
-  if(bgCache&&bgCache.width===cv.width&&bgCache.height===cv.height&&bgCache.F===F&&bgCache.mx===momX)return;
-  bgCache=document.createElement('canvas');bgCache.width=cv.width;bgCache.height=cv.height;bgCache.F=F;bgCache.mx=momX;
+  if(bgCache&&bgCache.width===cv.width&&bgCache.height===cv.height&&bgCache.F===F&&bgCache.mx===momX&&bgCache.li===(G?G.li:-1))return;
+  bgCache=document.createElement('canvas');bgCache.width=cv.width;bgCache.height=cv.height;bgCache.F=F;bgCache.mx=momX;bgCache.li=G?G.li:-1;
   const old=ctx;ctx=bgCache.getContext('2d');ctx.setTransform(scale*dpr,0,0,scale*dpr,OX*scale*dpr,OYT*scale*dpr);drawBG();ctx=old;
 }
 
@@ -697,18 +707,20 @@ function newGame(li){
 function banner(txt,roman,time=3){G.banner={txt,roman,t:time,max:time}}
 function startWave(){
   G.wave++;G.queue=[];
-  for(const [type,count,int] of G.L.waves[G.wave])for(let i=0;i<count;i++)G.queue.push({type,delay:int});
-  G.spawnT=.6;G.breakT=0;sfx('wave');yetiMood('roar',1.4,G.wave===0?'RAWR! Not on my roof!':pick(['RAWR!','Here they come!','Dads incoming!']));
+  for(const str of G.L.waves[G.wave]){const bt=parseBatch(str);bt.types.forEach((type,i)=>G.queue.push({type,f:bt.f,first:i===0,batch:bt,delay:i===bt.types.length-1?7.5:1.3}))}
+  G.spawnT=2.2;G.waveFx=2;G.breakT=0;sfx('wave');yetiMood('roar',1.4,G.wave===0?'RAWR! Not on my roof!':pick(['RAWR!','Here they come!','Dads incoming!']));
   const last=G.wave===G.L.waves.length-1;
-  banner(`Wave ${G.wave+1} of ${G.L.waves.length}${last?' (last one!)':''}: "${ROMAN_LINES[Math.floor(Math.random()*ROMAN_LINES.length)]}"`,true);
+
   updateUI(true);
 }
-function spawn(type){
+function spawn(type,ef=0){
   const E=ENEMIES[type],hp=E.hp*G.L.hpMul*(1+.1*G.wave);
   const e={leap:0,leapT:1.5+Math.random()*1.5,wpn:E.cat?null:E.boss||Math.random()<.5?'broom':'spatula',swing:0,acd:0,blocked:false,say:null,sayT:0,ouch:0,lastLego:null,type,hp,max:hp,d:0,x:20,y:GROUND,seg:segs[0],sleep:0,stun:0,kb:0,kbv:0,tumble:0,slowed:false,carrying:false,hop:0,face:1,wob:Math.random()*10,hit:0};
+  if(ef>0){e.climb=1.8;e.cf=ef;e.seg={stair:true,floor:ef,x1:0,x2:1,len:1,d0:0};e.face=ef%2?-1:1;e.x=entryX(ef);e.y=GROUND}
   G.enemies.push(e);
   if(E.boss){banner('Big Dad is here! "Date night, no excuses!"',true,4);G.shake=.4}
 }
+function entryX(f){return f===0?0:f%2?952:8}
 function onFloor(e,f){return !e.seg.stair&&e.seg.floor===f&&e.hop<=0&&!(e.leap>0)}
 function hurt(e,a){e.hp-=a;e.hit=.12}
 function part(o){G.parts.push(Object.assign({vx:0,vy:-30,life:1,max:1},o))}
@@ -731,6 +743,7 @@ function update(dt){
   for(const p of G.parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='spark'||p.k==='spit')p.vy+=160*dt}
   G.parts=G.parts.filter(p=>p.life>0);
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
+  if(G.waveFx>0)G.waveFx-=dt;
   if(G.shake>0)G.shake-=dt;
   if(G.dad.jokeT>0)G.dad.jokeT-=dt;if(G.dad.cd>0)G.dad.cd-=dt;
   if(G.mom.sayT>0)G.mom.sayT-=dt;if(G.dad.sayT>0)G.dad.sayT-=dt;
@@ -742,11 +755,11 @@ function update(dt){
     G.breakT-=dt;if(G.breakT<=0){G.betweenNoted=false;startWave()}
   }else{
     G.inc+=dt;if(G.inc>=2.5){G.inc-=2.5;G.cookies+=2}
-    if(G.queue.length){G.spawnT-=dt;if(G.spawnT<=0){const q=G.queue.shift();spawn(q.type);G.spawnT=q.delay}}
+    if(G.queue.length){G.spawnT-=dt;if(G.spawnT<=0){const q=G.queue.shift();spawn(q.type,q.f);G.spawnT=q.delay}}
   }
   // positions & resets
   for(const e of G.enemies){e.slowed=false;if(e.hop>0)e.hop-=dt;if(e.hit>0)e.hit-=dt;if(e.ouch>0)e.ouch-=dt;if(e.sayT>0)e.sayT-=dt;if(e.swing>0)e.swing-=dt;if(e.leap>0)e.leap-=dt}
-  G.chat=(G.chat||2)-dt;if(G.chat<=0&&G.enemies.length){G.chat=3+Math.random()*3;const c=pick(G.enemies);if(!(c.stun>0||c.sleep>0||c.carrying)){c.say=ENEMIES[c.type].cat?pick(['Meow.','Mrrp?','Purrr...','*knocks over a cup*','Feed me!']):pick(Math.random()<.4?JOKES:DAD_CHAT);c.sayT=ENEMIES[c.type].cat?1.8:3}}
+  G.chat=(G.chat||2)-dt;if(G.chat<=0&&G.enemies.length){G.chat=10+Math.random()*6;const c=pick(G.enemies);if(!(c.stun>0||c.sleep>0||c.carrying)){c.say=ENEMIES[c.type].cat?pick(['Meow.','Mrrp?','Purrr...','*knocks over a cup*','Feed me!']):pick(Math.random()<.3?JOKES:DAD_CHAT);c.sayT=ENEMIES[c.type].cat?1.8:3}}
   // traps
   const PW=1+.1*save.up.tp,E=e=>ENEMIES[e.type];
   const nearT=(T,r,fl)=>G.enemies.filter(e=>e.hp>0&&onFloor(e,T.f)&&e.kb<=0&&Math.abs(e.x-T.x)<r&&(!fl||fl(e)));
@@ -768,7 +781,7 @@ function update(dt){
         if(T.down>0){T.down-=dt;T.walk=false;if(T.down<=0){T.hp=T.max;sparkle(T.kind==='dino'?T.ux:T.x,yF(T.f)-30*S,8,'#fff');popText(T.kind==='dino'?T.ux:T.x,yF(T.f)-60*S,T.kind==='nut'?pick(['Ten-hut!','Back on duty!','Hup two!']):'RAWR!','#8fd3ff')}break}
         const fl=G.enemies.filter(e=>e.hp>0&&onFloor(e,T.f)&&e.kb<=0);
         if(T.kind==='nut'){const ts=fl.filter(e=>Math.abs(e.x-T.x)<30);if(ts.length)T.face=Math.sign(ts[0].x-T.x)||T.face;
-          if(T.cd<=0&&ts.length){hurt(ts[0],26*m);T.cd=.8;T.anim=.3;sfx('punch');if(Math.random()<.25)popText(T.x,yF(T.f)-70*S,pick(['HUP!','EN GARDE!','HALT!']),'#ffd84a')}}
+          if(T.cd<=0&&ts.length){hurt(ts[0],26*m);T.cd=.8;T.anim=.3;sfx('punch');if(Math.random()<.12)popText(T.x,yF(T.f)-70*S,pick(['HUP!','EN GARDE!','HALT!']),'#ffd84a')}}
         else{let tg=null,bd=300;for(const e of fl){const d=Math.abs(e.x-T.x);if(d<bd){bd=d;tg=e}}
           const goal=tg?tg.x:T.x,dx=goal-T.ux,stop=tg?16:2;T.walk=Math.abs(dx)>stop;
           if(T.walk){const st=Math.sign(dx)*Math.min(Math.abs(dx)-stop,(tg?100:70)*dt);T.ux=Math.max(XL+20,Math.min(XR-20,T.ux+st));T.face=Math.sign(dx)}
@@ -781,13 +794,18 @@ function update(dt){
   const units=Object.values(G.traps).filter(T=>TRAPS[T.kind].unit&&!(T.down>0));
   for(const e of G.enemies){
     const E=ENEMIES[e.type];e.blocked=false;
+    if(e.climb>0){if(!(e.stun>0)&&!(e.sleep>0))e.climb-=dt;else{e.stun-=dt;e.sleep-=dt}
+      const p=1-e.climb/1.8,f=e.cf,ex=entryX(f),inX=f%2?XR:XL;
+      if(p<.72){e.x=ex;e.y=GROUND+(yF(f)-GROUND)*(p/.72)}else{e.x=ex+(inX-ex)*((p-.72)/.28);e.y=yF(f)}
+      if(e.climb<=0){e.climb=0;const sg=segs.find(g=>!g.stair&&g.floor===f);e.d=sg.d0;const q=posAt(e.d);e.x=q.x;e.y=q.y;e.seg=q.seg}
+      continue}
     if(e.kb<=0&&!(e.stun>0)&&!(e.sleep>0)&&!e.seg.stair&&e.hop<=0&&!(e.leap>0)&&units.length){
       e.acd-=dt;const dir=(Math.sign(e.seg.x2-e.seg.x1)||1)*(e.carrying?-1:1);let tg=null;
       for(const T of units)if(T.f===e.seg.floor&&!(T.down>0)){const ux=T.kind==='dino'?T.ux:T.x,ah=(ux-e.x)*dir;
         if(Math.abs(ux-e.x)<26)tg=tg||T;if(T.kind==='nut'&&!E.jumps&&ah>0&&ah<24){e.blocked=true;tg=T}}
       if(!e.blocked&&!E.jumps)for(const o of G.enemies){if(o===e)break;if(o.blocked&&o.seg.floor===e.seg.floor&&!o.seg.stair){const ah=(o.x-e.x)*dir;if(ah>0&&ah<18){e.blocked=true;break}}}
       if(tg&&e.acd<=0){e.acd=E.boss?1.2:1;e.swing=.4;tg.hp-=E.boss?80:18*G.L.hpMul/1.5;tg.hit=.15;const ux=tg.kind==='dino'?tg.ux:tg.x;
-        if(Math.random()<.4)popText((e.x+ux)/2,e.y-60*S,pick(!e.wpn?['Scratch!','Hiss!','Swat!']:e.wpn==='broom'?['SWISH!','Shoo!','Sweep sweep!']:['SMACK!','Flip!','Pancake time!']),'#fff6ec');
+        if(Math.random()<.15)popText((e.x+ux)/2,e.y-60*S,pick(!e.wpn?['Scratch!','Hiss!','Swat!']:e.wpn==='broom'?['SWISH!','Shoo!','Sweep sweep!']:['SMACK!','Flip!','Pancake time!']),'#fff6ec');
         if(tg.hp<=0){tg.hp=0;tg.down=tg.kind==='nut'?7:6;tg.anim=0;sfx('thump');popText(ux,yF(tg.f)-50*S,tg.kind==='nut'?'Man down!':'Rawr...','#cdbfe8')}}
     }
     if(e.kb>0){e.kb-=dt;e.tumble+=dt;e.d=Math.max(0,Math.min(pathLen-1,e.d+e.kbv*dt));if(e.kb<=0){e.stun=Math.max(e.stun,E.boss?.2:.55);e.tumble=0}}
@@ -924,6 +942,23 @@ function render(){
   if(G.dad.jokeT>0)sayBubble(dadX,top-62*S,G.dad.joke,230);
   else if(G.dad.sayT>0&&G.dad.say)sayBubble(dadX,top-62*S,G.dad.say);
   if(G.mom.sayT>0&&G.mom.say){if(G.mom.home)sayBubble(momX,top-110*S,G.mom.say,140);else if(G.mom.carrier){const c=G.mom.carrier,ce=ENEMIES[c.type];sayBubble(ce.cat?c.x-c.face*30*S:c.x,c.y-(ce.cat?110:ce.ch+60)*S,G.mom.say,140)}}
+  // incoming batch marker at its entrance
+  if(!G.over&&G.queue.length&&G.queue[0].first&&G.spawnT<3.4){
+    const q=G.queue[0],f=q.f,n=q.batch.types.length,pw=30+n*30,ph=34,right=f%2===1&&f>0;
+    const ax=f===0?34:right?918:42,px=right?ax-pw:ax,py=yF(f)-FH*.62-ph/2,pu=.5+.5*Math.sin(G.t*9);
+    ctx.globalAlpha=.85+.15*pu;rr(px,py,pw,ph,ph/2,'rgba(28,16,52,.92)');ctx.strokeStyle=`rgba(255,201,74,${.6+.4*pu})`;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(px,py,pw,ph,ph/2);ctx.stroke();
+    circ(px+ph/2,py+ph/2,11,'#e0475d');ctx.fillStyle='#fff';ctx.font='800 16px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',px+ph/2,py+ph/2+1);
+    q.batch.types.forEach((t,i)=>{const im=img(t==='cat'?'cat':'dadHead');if(im.complete)ctx.drawImage(im,px+ph-2+i*30,py+3,28,28)});
+    const tri=right?[px+pw-14,py+ph,px+pw-4,py+ph,px+pw-9,py+ph+7]:[px+4,py+ph,px+14,py+ph,px+9,py+ph+7];poly(tri,'rgba(28,16,52,.92)');
+    ctx.globalAlpha=1}
+  // wave title
+  if(G.waveFx>0){const k=G.waveFx,a=Math.min(1,(2-k)*5,k*2.5),sc=1+.12*Math.max(0,(k-1.7)/.3);ctx.globalAlpha=a;
+    ctx.save();ctx.translate(W/2,H*.4);ctx.scale(sc,sc);
+    const last=G.wave===G.L.waves.length-1,n=G.L.waves[G.wave].reduce((s2,b)=>s2+parseBatch(b).types.length,0);
+    rr(-170,-46,340,92,22,'rgba(22,14,44,.86)');ctx.strokeStyle='#ffc94a';ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(-170,-46,340,92,22);ctx.stroke();
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffc94a';ctx.font='700 38px Fredoka, sans-serif';ctx.fillText(last?'Final wave':`Wave ${G.wave+1}`,0,-10);
+    ctx.fillStyle='#cdbfe8';ctx.font='600 15px Fredoka, sans-serif';ctx.fillText(`${n} attackers · in pairs`,0,24);
+    ctx.restore();ctx.globalAlpha=1}
   // banner
   if(G.banner){const b=G.banner,a=Math.min(1,b.t*3,(b.max-b.t)*4+.2);ctx.globalAlpha=a;
     ctx.font='600 17px Fredoka, sans-serif';const tw=Math.min(700,ctx.measureText(b.txt).width)+(b.roman?70:30);const bx=W/2-tw/2,by=12;
@@ -937,10 +972,12 @@ function render(){
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
 const hLevel=$('hLevel'),hWave=$('hWave'),hCookies=$('hCookies'),bNext=$('bNext'),bSpeed=$('bSpeed'),bSound=$('bSound'),bMusic=$('bMusic'),bFull=$('bFull'),bPause=$('bPause'),bar=$('bar'),ov=$('overlay'),pop=$('pop');
-const icons={};
+const icons={},IMG={};
+function img(k){if(!IMG[k]){IMG[k]=new Image();IMG[k].src=icons[k]}return IMG[k]}
 function makeIcon(fn,w=88,h=88){const c=document.createElement('canvas');c.width=w;c.height=h;const old=ctx;ctx=c.getContext('2d');fn();ctx=old;return c.toDataURL()}
 function buildIcons(){
   for(const k of Object.keys(TRAPS))icons[k]=makeIcon(()=>{if(k==='pillow')drawPillow(44,46,1.4,1);else if(k==='nut')drawTrap({kind:k,lvl:1,anim:0,face:1},44,84,1.05,0);else if(k==='dino')drawTrap({kind:k,lvl:1,anim:0,face:1},40,74,1.5,0);else if(k==='glove')drawTrap({kind:k,lvl:1,anim:0,dir:1},20,46,1.3,0);else if(TRAPS[k].layer==='wall')drawTrap({kind:k,lvl:1,anim:0,dir:1},34,48,1.6,0);else drawTrap({kind:k,lvl:1,anim:0},44,76,1.6,0)});
+  icons.dadHead=makeIcon(()=>{drawDad(44,118,1.1,{t:0,face:1})});
   icons.cat=makeIcon(()=>{drawCat(40,70,2.3,{t:0,face:1})});
   icons.dad=makeIcon(()=>{circ(44,44,42,'#ffe4ee');babyHead(44,50,30,0,{cry:true,nohat:true})});
   icons.family=makeIcon(()=>{drawDad(70,150,1.5,{t:0,face:1});drawMom(150,150,1.5,{t:0,face:-1,mood:'happy',wave:true});drawRoman(205,150,1.5,{t:0,face:-1})},280,160);
@@ -1053,8 +1090,8 @@ function showShop(){
   show(`<div class="card"><h2>Workshop</h2><p style="margin:0 0 6px;color:var(--gold);font-weight:600">${save.gifts} presents to spend</p>${UPGRADES.map(u=>{const lv=save.up[u.id],max=u.costs.length,c=u.costs[lv];return `<div class="up"><div><b>${u.name}</b> <span class="pips">${'●'.repeat(lv)}<i>${'●'.repeat(max-lv)}</i></span><small>${u.desc}</small></div>${lv>=max?'<button disabled>Max</button>':`<button data-act="buy" data-u="${u.id}" ${save.gifts<c?'disabled':''}>${c} presents</button>`}</div>`}).join('')}<div class="row"><button data-act="levels">Back</button></div></div>`)}
 function showIntro(li){
   const L=LEVELS[li],prev=li>0?LEVELS[li-1].traps:[],nw=L.traps.filter(k=>!prev.includes(k));
-  const grew=li>0&&L.floors>LEVELS[li-1].floors;
-  show(`<div class="card"><h2>Level ${li+1}: ${L.name}</h2>${L.foe==='cat'?`<div class="newrow"><span><img src="${icons.cat}" alt="">New attacker: Ricca the cat. She leaps ahead!</span></div>`:''}${grew?`<p style="margin:0 0 6px;color:var(--gold);font-weight:600">🏰 The castle grew to ${L.floors} floors!</p>`:''}${nw.length?`<div class="newrow">${nw.map(k=>`<span><img src="${icons[k]}" alt="">New: ${TRAPS[k].name}</span>`).join('')}</div>`:''}<div class="row"><button data-act="levels">Back</button><button class="big" data-act="play" data-l="${li}">Go!</button></div></div>`)}
+  const grew=li>0&&L.floors>LEVELS[li-1].floors,newEnt=L.entries.filter(f=>!(li>0?LEVELS[li-1].entries:[]).includes(f));
+  show(`<div class="card"><h2>Level ${li+1}: ${L.name}</h2>${L.foe==='cat'?`<div class="newrow"><span><img src="${icons.cat}" alt="">New attacker: Ricca the cat. She leaps ahead!</span></div>`:''}${newEnt.length?`<p style="margin:0 0 6px;color:#ff9cb5;font-weight:600">🪜 Watch out: attackers can now climb in on floor ${newEnt.map(f=>f+1).join(' and ')}!</p>`:''}${grew?`<p style="margin:0 0 6px;color:var(--gold);font-weight:600">🏰 The castle grew to ${L.floors} floors!</p>`:''}${nw.length?`<div class="newrow">${nw.map(k=>`<span><img src="${icons[k]}" alt="">New: ${TRAPS[k].name}</span>`).join('')}</div>`:''}<div class="row"><button data-act="levels">Back</button><button class="big" data-act="play" data-l="${li}">Go!</button></div></div>`)}
 function showWin(){
   const last=G.li===LEVELS.length-1;
   show(`<div class="card"><img class="portrait" src="${icons.family}" alt=""><h2>${last?'Merry Christmas, Roman!':'Mommy stays with Roman!'}</h2><div style="font-size:30px;line-height:1">${starStr(G.stars)}</div><p style="margin:4px 0 0;color:var(--gold);font-weight:600">+${G.earned} presents for the workshop</p><div class="row"><button data-act="levels">Levels</button><button data-act="play" data-l="${G.li}">Replay</button>${last?'':`<button class="big" data-act="intro" data-l="${G.li+1}">Next</button>`}</div></div>`)}
