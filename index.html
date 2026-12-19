@@ -667,10 +667,49 @@ function drawBG(){
      if(t==='GUITAR'||r3()<.3){const gx=x+18,gy=GROUND-h+22;ctx.strokeStyle=nc;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(gx,gy+8,6,7,0,0,7);ctx.stroke();ctx.beginPath();ctx.ellipse(gx,gy-1,4.5,5,0,0,7);ctx.stroke();line(gx,gy-5,gx,gy-18,nc,2)}
      ctx.restore();
      for(let lx=x+3;lx<x+w;lx+=7)circ(lx,GROUND-h-10+Math.sin(lx*.35)*1.5,1.6,['#ff6a6a','#ffd84a','#6aff8a','#6ac8ff'][((lx/7)|0)%4])};
-   for(let bx=950;bx<L0+WW;){const w=78+r3()*26;tonk(bx,w,95+r3()*40);bx+=w+4}
+   for(let bx=1076;bx<L0+WW;){const w=78+r3()*26;tonk(bx,w,95+r3()*40);bx+=w+4}
    for(let bx=12;bx>L0-10;){const w=78+r3()*26;tonk(bx-w,w,95+r3()*40);bx-=w+4}
+   // Ryman-style red-brick tabernacle
+   {const x0=954,w=116,brick='#9c3d30',dk='#7a2c23',trim='#e9dcc4',
+      arch=(x,yb,ys,aw,fill)=>{ctx.beginPath();ctx.moveTo(x,yb);ctx.lineTo(x,ys);ctx.quadraticCurveTo(x,ys-aw*.55,x+aw/2,ys-aw*.85);ctx.quadraticCurveTo(x+aw,ys-aw*.55,x+aw,ys);ctx.lineTo(x+aw,yb);ctx.closePath();ctx.fillStyle=fill;ctx.fill()},
+      glass=(y0,y1)=>{const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#ffcf6a');g.addColorStop(.5,'#ff8a5a');g.addColorStop(1,'#c9508a');return g};
+    rr(x0,GROUND-112,w,112,0,brick);
+    // centre gable section
+    rr(x0+30,GROUND-128,w-60,128,0,brick);poly([x0+26,GROUND-126,x0+w/2,GROUND-166,x0+w-26,GROUND-126],brick);
+    line(x0+26,GROUND-126,x0+w/2,GROUND-166,trim,2.5);line(x0+w/2,GROUND-166,x0+w-26,GROUND-126,trim,2.5);
+    // twin corner towers with pyramid caps
+    for(const tx of [x0+14,x0+w-32]){rr(tx,GROUND-150,18,150,0,dk);rr(tx-2,GROUND-154,22,5,1,trim);poly([tx-1,GROUND-154,tx+9,GROUND-176,tx+19,GROUND-154],'#5a2a26');
+      arch(tx+5,GROUND-118,GROUND-128,8,'#ffcf6a');arch(tx+5,GROUND-70,GROUND-80,8,'#ffcf6a')}
+    // trim bands
+    rr(x0,GROUND-114,w,3,0,trim);rr(x0,GROUND-48,w,3,0,trim);
+    // big pointed stained-glass window
+    ctx.save();ctx.shadowColor='#ffb46a';ctx.shadowBlur=12;arch(x0+w/2-17,GROUND-56,GROUND-104,34,glass(GROUND-132,GROUND-56));ctx.restore();
+    ctx.strokeStyle='rgba(90,30,30,.75)';ctx.lineWidth=1.2;for(const dx of [-6,0,6]){ctx.beginPath();ctx.moveTo(x0+w/2+dx,GROUND-56);ctx.lineTo(x0+w/2+dx,GROUND-112+Math.abs(dx)*1.6);ctx.stroke()}
+    ctx.beginPath();ctx.moveTo(x0+w/2-17,GROUND-80);ctx.lineTo(x0+w/2+17,GROUND-80);ctx.stroke();
+    circ(x0+w/2,GROUND-140,6,glass(GROUND-146,GROUND-134));
+    // side arched windows
+    for(const wx of [x0+36,x0+w-46])arch(wx,GROUND-62,GROUND-92,10,glass(GROUND-102,GROUND-62));
+    // entrance doors
+    for(const dx of [-24,-7,10])arch(x0+w/2+dx,GROUND,GROUND-26,14,'#3a1814');
+    ctx.fillStyle='rgba(255,210,140,.25)';ctx.fillRect(x0+w/2-26,GROUND-6,52,6);
+    // wreath on the gable, it's Christmas
+    ctx.strokeStyle='#2f8a4a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x0+w/2,GROUND-140,9,0,7);ctx.stroke();circ(x0+w/2,GROUND-131,2.5,'#e23a3a')}
+   // giant neon guitar sign on a pole
+   {const gx=1124,gy=GROUND-205,pc='#ff4fa3',tc='#ffe36a';
+    line(gx,GROUND-140,gx,GROUND-96,'#6b6f80',4);line(gx-12,GROUND-96,gx+12,GROUND-96,'#6b6f80',3);
+    ctx.save();ctx.shadowColor=pc;ctx.shadowBlur=14;
+    ctx.fillStyle='rgba(30,16,48,.85)';ctx.beginPath();ctx.ellipse(gx,gy+42,30,26,0,0,7);ctx.ellipse(gx,gy+6,22,20,0,0,7);ctx.fill();
+    ctx.strokeStyle=pc;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(gx,gy+42,30,26,0,.55,Math.PI*2-.55+Math.PI*0,false);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(gx,gy+6,22,20,0,Math.PI*.82,Math.PI*2.18);ctx.stroke();
+    ctx.lineWidth=2;ctx.beginPath();ctx.arc(gx,gy+16,7,0,7);ctx.stroke();
+    rr(gx-4,gy-62,8,52,2,'rgba(30,16,48,.9)');ctx.strokeStyle='#4fe3ff';ctx.shadowColor='#4fe3ff';ctx.strokeRect(gx-4,gy-62,8,52);
+    rr(gx-7,gy-78,14,17,4,'rgba(30,16,48,.9)');ctx.strokeRect(gx-7,gy-78,14,17);
+    for(let i=0;i<3;i++){circ(gx-9,gy-74+i*5,1.6,'#4fe3ff');circ(gx+9,gy-74+i*5,1.6,'#4fe3ff')}
+    ctx.strokeStyle=tc;ctx.shadowColor=tc;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx-12,gy+54);ctx.lineTo(gx+12,gy+54);ctx.stroke();
+    ctx.fillStyle=tc;ctx.font='italic 700 12px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.save();ctx.translate(gx,gy+36);ctx.rotate(-.18);ctx.fillText('Nashville',0,0);ctx.restore();ctx.restore()}
    // street sign
-   line(975,GROUND,975,GROUND-62,'#9aa3b5',3);rr(948,GROUND-72,54,14,3,'#1f7a46');ctx.fillStyle='#fff';ctx.font='700 9px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Broadway',975,GROUND-65)}
+   line(1071,GROUND,1071,GROUND-62,'#9aa3b5',3);rr(1046,GROUND-72,50,14,3,'#1f7a46');ctx.fillStyle='#fff';ctx.font='700 9px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Broadway',1071,GROUND-65)}
   // ground
   // ground
   rr(L0,GROUND,WW,H-GROUND+OYB+4,0,'#3f2e2a');rr(L0,GROUND-3,WW,10,5,'#f4f7ff');for(let x=Math.floor(L0/46)*46;x<L0+WW;x+=46)ell(x+20,GROUND+2,26,5,'#ffffff');
