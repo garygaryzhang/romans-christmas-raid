@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Dad's Christmas Raid</title>
-<meta name="claude:search" content="A funny Christmas castle defense game where baby Roman guards Mommy at the top of a tower and a wave of dads tries to sneak her off for date night. Place Lego bricks, spilled milk, whoopee cushions, pacifier launchers, boxing gloves, stinky diaper drops and lullabies on the floors and walls, then throw a tantrum to freeze every dad. A side-view multi-floor trap defense game with five snowy levels, a Santa Dad boss and workshop upgrades.">
+<meta name="claude:search" content="A funny Christmas castle defense game where baby Roman guards Mommy at the top of a tower and Dad and Ricca the leaping grey tabby cat try to sneak her off for date night. Place Lego bricks, spilled milk, whoopee cushions, pacifier launchers, boxing gloves, stinky diaper drops and lullabies on the floors and walls, send in nutcracker soldiers and dino buddies, then throw a tantrum to freeze everyone. A side-view multi-floor trap defense game with five snowy levels, a Big Dad boss and workshop upgrades.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -137,7 +137,7 @@ body.menu #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1
 // ---------- constants & data ----------
 const W=960,H=480,GROUND=452,XL=100,XR=860,ST=60;
 const TRAPS={
-  lego:{name:'Lego bricks',cost:40,layer:'floor',desc:'MY FOOT! Hurts every dad who steps on it, extra on spilled milk. Slipper Dad is protected.'},
+  lego:{name:'Lego bricks',cost:40,layer:'floor',desc:'MY FOOT! Hurts every dad who steps on it, extra on spilled milk.'},
   honey:{name:'Spilled milk',cost:45,layer:'floor',desc:'Slippery! Slows dads down, even when they are carrying Mommy.'},
   bounce:{name:'Whoopee cushion',cost:80,layer:'floor',desc:'PFFFT! Blasts a dad back down to the floor below.'},
   bubble:{name:'Pacifier launcher',cost:70,layer:'wall',desc:'Wall trap. Fires pacifiers along its floor.'},
@@ -153,19 +153,20 @@ const ENEMIES={
   jogger:{name:'Jogging Dad',hp:70,spd:86,reward:7,ch:86,bh:100},
   slipper:{name:'Slipper Dad',hp:300,spd:30,reward:14,legoImmune:true,ch:86,bh:100},
   pogo:{name:'Pogo Dad',hp:95,spd:58,reward:10,jumps:true,ch:100,bh:122},
-  boss:{name:'Santa Dad',hp:2600,spd:19,reward:150,boss:true,ch:108,bh:128}
+  cat:{name:'Ricca the cat',hp:75,spd:50,reward:8,cat:true,ch:0,bh:52},
+  boss:{name:'Big Dad',hp:2600,spd:19,reward:150,boss:true,ch:108,bh:128}
 };
 const LEVELS=[
   {name:"Honey, I'm home!",floors:2,cookies:120,hpMul:1.5,traps:['lego','bubble','nut'],
-   waves:[[['dad',6,2]],[['dad',10,1.4]],[['dad',14,1]]]},
-  {name:'Morning jog',floors:3,cookies:140,hpMul:1.8,traps:['lego','honey','bubble','glove','nut','dino'],
-   waves:[[['dad',8,1.5]],[['jogger',6,1.1],['dad',6,1.3]],[['jogger',10,.8],['dad',8,1.1]],[['jogger',14,.6],['dad',6,1]]]},
-  {name:'Slipper season',floors:3,cookies:180,hpMul:2,traps:['lego','honey','bubble','glove','pillow','nut','dino'],
-   waves:[[['dad',10,1.2]],[['slipper',4,2.5],['dad',8,1.1]],[['slipper',6,2],['jogger',10,.7]],[['dad',10,.9],['slipper',8,1.6],['jogger',8,.6]]]},
-  {name:'Pogo party',floors:4,cookies:220,hpMul:2.1,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby','nut','dino'],
-   waves:[[['pogo',8,1.2]],[['pogo',8,1],['dad',10,.9]],[['slipper',6,1.6],['pogo',10,.8]],[['jogger',14,.5],['pogo',10,.8],['slipper',6,1.6]]]},
-  {name:'Santa Dad',floors:5,cookies:300,hpMul:2.2,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby','nut','dino'],
-   waves:[[['dad',14,.8]],[['jogger',12,.5],['pogo',10,.8]],[['slipper',10,1.3]],[['pogo',12,.6],['jogger',14,.45]],[['dad',10,.7],['boss',1,3],['slipper',8,1.3],['jogger',12,.5]]]}
+   waves:[[['dad',4,2.2]],[['dad',6,1.8]],[['dad',8,1.4]]]},
+  {name:'Here, kitty kitty',floors:3,cookies:140,hpMul:1.8,traps:['lego','honey','bubble','glove','nut','dino'],foe:'cat',
+   waves:[[['dad',5,1.8]],[['cat',3,2.4],['dad',4,1.8]],[['dad',6,1.4],['cat',4,1.8]]]},
+  {name:"Ricca's big leap",floors:3,cookies:180,hpMul:2,traps:['lego','honey','bubble','glove','pillow','nut','dino'],
+   waves:[[['dad',5,1.6],['cat',2,2]],[['cat',5,1.5],['dad',5,1.5]],[['dad',7,1.2],['cat',6,1.3]]]},
+  {name:'Dad and cat team',floors:4,cookies:220,hpMul:2.1,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby','nut','dino'],
+   waves:[[['cat',5,1.5],['dad',5,1.5]],[['dad',7,1.2],['cat',6,1.2]],[['cat',8,1],['dad',8,1]]]},
+  {name:'Big Dad',floors:5,cookies:300,hpMul:2.2,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby','nut','dino'],foe:'boss',
+   waves:[[['dad',7,1.2],['cat',5,1.3]],[['cat',8,1],['dad',8,1]],[['dad',5,1.2],['boss',1,3],['cat',7,1],['dad',6,1]]]}
 ];
 const UPGRADES=[
   {id:'ck',name:'Cookie jar',desc:'+25 starting cookies',costs:[30,50,70,90]},
@@ -390,9 +391,39 @@ const DAD_STYLES={
   jogger:{tie:false,cape:false,hat:'band',coat:'#2e9e5b',shirt:'#2e9e5b',pants:'#2e9e5b',shoes:'#fff',plaid:false,stripe:true,pump:true,sweat:true},
   slipper:{tie:false,cape:false,hat:'none',robe:true,slippers:true,mug:true,hair:'messy',pants:'#5e9cc9'},
   pogo:{tie:false,cape:false,hat:'santa',coat:'#e0475d',shirt:'#fff',pants:'#22252e',plaid:false},
-  boss:{tie:false,cape:false,hat:'santa',coat:'#d8283f',shirt:'#d8283f',pants:'#d8283f',shoes:'#16110f',plaid:false,beard:true,belly:true,sack:true,stripe:true}
+  boss:{}
 };
+function drawCat(x,y,s,o){
+  ctx.save();ctx.translate(x,y);ctx.scale(s*(o.face||1),s);
+  const t=o.t,wk=o.walk?Math.sin(t*12):0,lp=o.leap||0;
+  const fur='#9b9ca6',dark='#6c6d78',light='#f2f2f5';
+  if(lp>0)ctx.rotate(-.25*Math.cos(lp*Math.PI));
+  // tail
+  ctx.strokeStyle=fur;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-15,-14);ctx.quadraticCurveTo(-28,-16+Math.sin(t*4)*3,-25,-32+Math.sin(t*3)*4);ctx.stroke();
+  ctx.strokeStyle=dark;ctx.lineWidth=5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(-17,-15);ctx.quadraticCurveTo(-28,-16+Math.sin(t*4)*3,-25,-32+Math.sin(t*3)*4);ctx.stroke();ctx.setLineDash([]);
+  // legs
+  const legs=lp>0?[[-12,-.9],[-6,-.6],[8,.8],[13,1.1]]:[[-12,wk*.4],[-6,-wk*.4],[8,-wk*.4],[13,wk*.4]];
+  for(const [lx,r] of legs){ctx.save();ctx.translate(lx,-10);ctx.rotate(r);rr(-2.5,0,5,10,2.5,fur);ell(0,10,3.4,2.2,light);ctx.restore()}
+  // body
+  ell(0,-15,17,9,fur);ell(4,-11,9,5,light);
+  for(const sx of[-9,-3,3])line(sx,-23,sx+2,-17,dark,2.2);
+  // head
+  ctx.save();ctx.translate(15,-24);
+  poly([-9,-5,-7,-16,-1,-8],fur);poly([9,-5,7,-16,1,-8],fur);poly([-7.5,-6,-6.5,-13,-3,-8],'#f4a8b8');poly([7.5,-6,6.5,-13,3,-8],'#f4a8b8');
+  circ(0,0,10,fur);ell(0,4,6,4.5,light);
+  line(-3,-9,-2,-5,dark,1.6);line(0,-10,0,-6,dark,1.6);line(3,-9,2,-5,dark,1.6);
+  if(o.dizzy){ctx.strokeStyle='#2a1a14';ctx.lineWidth=1.1;for(const ex of[-4,4]){ctx.beginPath();ctx.arc(ex,-1,1.8,0,5);ctx.stroke()}}
+  else if(o.sleep||lp>0){ctx.strokeStyle='#2a1a14';ctx.lineWidth=1.3;for(const ex of[-4,4]){ctx.beginPath();ctx.arc(ex,-1,2,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}}
+  else{for(const ex of[-4,4]){ell(ex,-1,2.4,2.8,'#8bd36b');ell(ex,-1,.9,2.3,'#1b1b1b');circ(ex+.8,-2,.6,'#fff')}}
+  poly([-1.4,2.5,1.4,2.5,0,4],'#f08aa0');
+  ctx.strokeStyle='#2a1a14';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(0,4);ctx.quadraticCurveTo(-1.5,6,-3,5);ctx.moveTo(0,4);ctx.quadraticCurveTo(1.5,6,3,5);ctx.stroke();
+  if(o.ouch)ell(0,6.5,1.8,2,'#7a2a35');
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=.7;for(const s2 of[-1,1])for(const wy of[3,5]){ctx.beginPath();ctx.moveTo(s2*4,wy);ctx.lineTo(s2*12,wy+(wy-4)*1.5);ctx.stroke()}
+  rr(-6,8,12,3,1.5,'#e0475d');circ(0,11.5,1.6,'#ffc94a');
+  ctx.restore();ctx.restore();
+}
 function drawToy(e,t){
+  if(ENEMIES[e.type].cat){drawCat(e.x,e.y,S*1.15,{t:t+e.wob,face:e.face,walk:!(e.stun>0||e.sleep>0)&&!e.blocked,dizzy:e.stun>0,sleep:e.sleep>0,ouch:e.ouch>0,leap:e.leap>0?1-e.leap/.5:0});return}
   const E=ENEMIES[e.type],s=S*(E.boss?1.55:.95),tt=t+e.wob,moving=!(e.stun>0||e.sleep>0);
   const o={wpn:e.wpn,swing:e.swing>0?1-e.swing/.4:0,t:tt,face:e.face,walk:moving&&e.type!=='pogo'&&!e.blocked,walkSpd:e.type==='jogger'?16:9,dizzy:e.stun>0,sleep:e.sleep>0,ouch:e.ouch>0,style:DAD_STYLES[e.type]};
   if(e.type==='pogo'){
@@ -674,11 +705,11 @@ function startWave(){
 }
 function spawn(type){
   const E=ENEMIES[type],hp=E.hp*G.L.hpMul*(1+.1*G.wave);
-  const e={wpn:E.boss||Math.random()<.5?'broom':'spatula',swing:0,acd:0,blocked:false,say:null,sayT:0,ouch:0,lastLego:null,type,hp,max:hp,d:0,x:20,y:GROUND,seg:segs[0],sleep:0,stun:0,kb:0,kbv:0,tumble:0,slowed:false,carrying:false,hop:0,face:1,wob:Math.random()*10,hit:0};
+  const e={leap:0,leapT:1.5+Math.random()*1.5,wpn:E.cat?null:E.boss||Math.random()<.5?'broom':'spatula',swing:0,acd:0,blocked:false,say:null,sayT:0,ouch:0,lastLego:null,type,hp,max:hp,d:0,x:20,y:GROUND,seg:segs[0],sleep:0,stun:0,kb:0,kbv:0,tumble:0,slowed:false,carrying:false,hop:0,face:1,wob:Math.random()*10,hit:0};
   G.enemies.push(e);
-  if(E.boss){banner('Santa Dad is here! "Ho ho ho, date night!"',true,4);G.shake=.4}
+  if(E.boss){banner('Big Dad is here! "Date night, no excuses!"',true,4);G.shake=.4}
 }
-function onFloor(e,f){return !e.seg.stair&&e.seg.floor===f&&e.hop<=0}
+function onFloor(e,f){return !e.seg.stair&&e.seg.floor===f&&e.hop<=0&&!(e.leap>0)}
 function hurt(e,a){e.hp-=a;e.hit=.12}
 function part(o){G.parts.push(Object.assign({vx:0,vy:-30,life:1,max:1},o))}
 function popText(x,y,txt,col='#fff'){part({k:'text',x,y,txt,col,vy:-36,life:1.1,max:1.1})}
@@ -714,8 +745,8 @@ function update(dt){
     if(G.queue.length){G.spawnT-=dt;if(G.spawnT<=0){const q=G.queue.shift();spawn(q.type);G.spawnT=q.delay}}
   }
   // positions & resets
-  for(const e of G.enemies){e.slowed=false;if(e.hop>0)e.hop-=dt;if(e.hit>0)e.hit-=dt;if(e.ouch>0)e.ouch-=dt;if(e.sayT>0)e.sayT-=dt;if(e.swing>0)e.swing-=dt}
-  G.chat=(G.chat||2)-dt;if(G.chat<=0&&G.enemies.length){G.chat=3+Math.random()*3;const c=pick(G.enemies);if(!(c.stun>0||c.sleep>0||c.carrying)){c.say=pick(Math.random()<.4?JOKES:DAD_CHAT);c.sayT=3}}
+  for(const e of G.enemies){e.slowed=false;if(e.hop>0)e.hop-=dt;if(e.hit>0)e.hit-=dt;if(e.ouch>0)e.ouch-=dt;if(e.sayT>0)e.sayT-=dt;if(e.swing>0)e.swing-=dt;if(e.leap>0)e.leap-=dt}
+  G.chat=(G.chat||2)-dt;if(G.chat<=0&&G.enemies.length){G.chat=3+Math.random()*3;const c=pick(G.enemies);if(!(c.stun>0||c.sleep>0||c.carrying)){c.say=ENEMIES[c.type].cat?pick(['Meow.','Mrrp?','Purrr...','*knocks over a cup*','Feed me!']):pick(Math.random()<.4?JOKES:DAD_CHAT);c.sayT=ENEMIES[c.type].cat?1.8:3}}
   // traps
   const PW=1+.1*save.up.tp,E=e=>ENEMIES[e.type];
   const nearT=(T,r,fl)=>G.enemies.filter(e=>e.hp>0&&onFloor(e,T.f)&&e.kb<=0&&Math.abs(e.x-T.x)<r&&(!fl||fl(e)));
@@ -724,7 +755,7 @@ function update(dt){
     T.cd=Math.max(0,T.cd-dt);T.anim=Math.max(0,T.anim-dt);if(T.rest>0)T.rest-=dt;
     const m=(1+.5*(T.lvl-1))*PW,near=(r,fl)=>nearT(T,r,fl);
     switch(T.kind){
-      case'lego':for(const e of near(28,e=>!E(e).legoImmune&&!E(e).jumps)){hurt(e,34*m*(e.slowed?1.7:1)*dt);if(e.lastLego!==T){e.lastLego=T;e.ouch=.6;popText(e.x,e.y-E(e).bh*S-8,pick(['OUCH!','MY FOOT!','WHO LEFT THIS?!','OW OW OW!']),'#ffd84a')}}break;
+      case'lego':for(const e of near(28,e=>!E(e).legoImmune&&!E(e).jumps)){hurt(e,34*m*(e.slowed?1.7:1)*dt);if(e.lastLego!==T){e.lastLego=T;e.ouch=.6;popText(e.x,e.y-E(e).bh*S-8,E(e).cat?pick(['MEOW!','MRROW!','HISS!']):pick(['OUCH!','MY FOOT!','WHO LEFT THIS?!','OW OW OW!']),'#ffd84a')}}break;
       case'bubble':if(T.cd<=0){const ts=near(250);if(ts.length){ts.sort((a,b)=>Math.abs(a.x-T.x)-Math.abs(b.x-T.x));T.dir=Math.sign(ts[0].x-T.x)||T.dir;G.proj.push({x:T.x+T.dir*26*S,y:wallY(T.f),tg:ts[0],dmg:22*m,life:2});T.cd=.9;T.anim=.15;sfx('bubble')}}break;
       case'glove':if(T.cd<=0){const ts=near(48);if(ts.length){const tg=ts[0];T.dir=Math.sign(tg.x-T.x)||T.dir;for(const e of ts){hurt(e,18*m);popText(e.x,e.y-E(e).bh*S-8,'BONK!','#ffd84a');const k=E(e).boss?90:270;e.kbv=e.carrying?k:-k;e.kb=.34;e.tumble=0;e.sleep=0}T.cd=Math.max(1.2,2.8-.4*T.lvl);T.anim=.3;sfx('punch');G.shake=.08}}break;
       case'pillow':
@@ -750,24 +781,26 @@ function update(dt){
   const units=Object.values(G.traps).filter(T=>TRAPS[T.kind].unit&&!(T.down>0));
   for(const e of G.enemies){
     const E=ENEMIES[e.type];e.blocked=false;
-    if(e.kb<=0&&!(e.stun>0)&&!(e.sleep>0)&&!e.seg.stair&&e.hop<=0&&units.length){
+    if(e.kb<=0&&!(e.stun>0)&&!(e.sleep>0)&&!e.seg.stair&&e.hop<=0&&!(e.leap>0)&&units.length){
       e.acd-=dt;const dir=(Math.sign(e.seg.x2-e.seg.x1)||1)*(e.carrying?-1:1);let tg=null;
       for(const T of units)if(T.f===e.seg.floor&&!(T.down>0)){const ux=T.kind==='dino'?T.ux:T.x,ah=(ux-e.x)*dir;
         if(Math.abs(ux-e.x)<26)tg=tg||T;if(T.kind==='nut'&&!E.jumps&&ah>0&&ah<24){e.blocked=true;tg=T}}
       if(!e.blocked&&!E.jumps)for(const o of G.enemies){if(o===e)break;if(o.blocked&&o.seg.floor===e.seg.floor&&!o.seg.stair){const ah=(o.x-e.x)*dir;if(ah>0&&ah<18){e.blocked=true;break}}}
       if(tg&&e.acd<=0){e.acd=E.boss?1.2:1;e.swing=.4;tg.hp-=E.boss?80:18*G.L.hpMul/1.5;tg.hit=.15;const ux=tg.kind==='dino'?tg.ux:tg.x;
-        if(Math.random()<.4)popText((e.x+ux)/2,e.y-60*S,pick(e.wpn==='broom'?['SWISH!','Shoo!','Sweep sweep!']:['SMACK!','Flip!','Pancake time!']),'#fff6ec');
+        if(Math.random()<.4)popText((e.x+ux)/2,e.y-60*S,pick(!e.wpn?['Scratch!','Hiss!','Swat!']:e.wpn==='broom'?['SWISH!','Shoo!','Sweep sweep!']:['SMACK!','Flip!','Pancake time!']),'#fff6ec');
         if(tg.hp<=0){tg.hp=0;tg.down=tg.kind==='nut'?7:6;tg.anim=0;sfx('thump');popText(ux,yF(tg.f)-50*S,tg.kind==='nut'?'Man down!':'Rawr...','#cdbfe8')}}
     }
     if(e.kb>0){e.kb-=dt;e.tumble+=dt;e.d=Math.max(0,Math.min(pathLen-1,e.d+e.kbv*dt));if(e.kb<=0){e.stun=Math.max(e.stun,E.boss?.2:.55);e.tumble=0}}
     else if(e.stun>0)e.stun-=dt;
     else if(e.sleep>0){e.sleep-=dt;if(Math.random()<dt*1.5)part({k:'text',x:e.x+8,y:e.y-45*S,txt:'z',col:'#cdbfe8',vy:-20,vx:10,life:1,max:1})}
     else{
-      const sp=E.spd*(e.slowed?.45:1)*(e.carrying?1.25:1);
+      let sp=E.spd*(e.slowed?.45:1)*(e.carrying?1.25:1);
+      if(E.cat&&!e.carrying){e.leapT-=dt;if(e.leapT<=0&&!(e.leap>0)&&e.d<pathLen-40){e.leap=.5;e.leapT=2.4+Math.random()*1.4;e.blocked=false;if(Math.random()<.5)popText(e.x,e.y-60*S,pick(['Meow!','Mrrp!','Boing!']),'#fff6ec')}
+        if(e.leap>0){sp+=250;e.blocked=false}}
       if(e.blocked){}
       else if(e.carrying){e.d-=sp*dt;if(e.d<=0){e.d=0;lose();}}
       else if(e.d<pathLen)e.d=Math.min(pathLen,e.d+sp*dt);
-      else if(G.mom.home){G.mom.home=false;G.mom.carrier=e;e.carrying=true;G.grabs++;sfx('grab');yetiMood('shock',2.2,'Hey! Put Mommy down!');banner('A dad grabbed Mommy for date night! Stop him before he gets out!',false);G.mom.say='Ooh, date night?';G.mom.sayT=2.5;G.dad.say='MOMMY! NOOO!';G.dad.sayT=2.5;e.say=pick(['Date night!','Got her!','Shhh, quiet!']);e.sayT=2.5}
+      else if(G.mom.home){G.mom.home=false;G.mom.carrier=e;e.carrying=true;G.grabs++;sfx('grab');yetiMood('shock',2.2,E.cat?'Ricca, no!':'Hey! Put Mommy down!');banner(E.cat?'Ricca is luring Mommy away! Stop her!':'A dad grabbed Mommy for date night! Stop him before he gets out!',false);G.mom.say=E.cat?'Aww, kitty! Wait for me!':'Ooh, date night?';G.mom.sayT=2.5;G.dad.say='MOMMY! NOOO!';G.dad.sayT=2.5;e.say=E.cat?'Mrrrow~':pick(['Date night!','Got her!','Shhh, quiet!']);e.sayT=2.5}
     }
     const p=posAt(e.d);e.x=p.x;e.y=p.y;e.seg=p.seg;
     const dir=Math.sign(p.seg.x2-p.seg.x1)||1;e.face=e.carrying?-dir:dir;
@@ -785,8 +818,8 @@ function update(dt){
   for(const e of G.enemies)if(e.hp<=0&&!e.dead){
     e.dead=true;const E=ENEMIES[e.type];yetiMood('cheer',1.1,pick(['Bye, Dad!','Yay Roman!','See ya!','Ha! Go home!']),.2);G.cookies+=E.reward;sparkle(e.x,e.y-20*S,E.boss?40:10,E.boss?'#ff7aa8':'#ffc94a');sfx('pop');
     if(G.mom.carrier===e){G.mom.home=true;G.mom.carrier=null;sparkle(momX,yF(F-1)-40*S,20,'#ff7aa8');sfx('save');banner('Mommy is back! Date night is cancelled.',false,2.5);yetiMood('cheer',2,"Mommy's back!");G.mom.say='Roman, my hero!';G.mom.sayT=2;G.dad.say='MINE!';G.dad.sayT=2}
-    if(E.boss){G.dad.say='Bye bye, Santa Dad!';G.dad.sayT=3}
-    popText(e.x,e.y-E.bh*S,pick(GIVEUP),'#fff6ec');
+    if(E.boss){G.dad.say='Bye bye, Big Dad!';G.dad.sayT=3}
+    popText(e.x,e.y-E.bh*S,E.cat?pick(['Mrow...','Hiss!','*naps*','Fine, no treats.']):pick(GIVEUP),'#fff6ec');
   }
   G.enemies=G.enemies.filter(e=>!e.dead);
   // win
@@ -828,7 +861,7 @@ function render(){
     drawMom(momX,yF(F-1),S,{t,face:topEven?-1:1,wave:true,mood:'happy'});
     drawRoman(dadX,yF(F-1),S*1.25,{t,face:topEven?-1:1,still:true});
     drawYeti(t);
-    const rx=170+((t*30)%480);for(const [type,dx,w] of[['dad',0,0],['jogger',-70,1],['slipper',-130,2],['pogo',-190,3]])drawToy({type,x:rx+dx,y:yF(0),face:1,wob:w,stun:0,sleep:0},t);
+    const rx=170+((t*30)%480);for(const [type,dx,w] of[['dad',0,0],['cat',-60,1],['dad',-120,2],['cat',-175,3]])drawToy({type,x:rx+dx,y:yF(0),face:1,wob:w,stun:0,sleep:0},t);
     return;
   }
   drawYeti(G.t);
@@ -864,7 +897,7 @@ function render(){
   for(const e of es){
     const E=ENEMIES[e.type];
     ell(e.x,e.y-1,(E.boss?30:16)*S,4*S,'rgba(20,10,40,.25)');
-    let oy=0;if(e.hop>0)oy=-Math.sin(Math.PI*(1-e.hop/.5))*30;
+    let oy=0;if(e.hop>0)oy=-Math.sin(Math.PI*(1-e.hop/.5))*30;if(e.leap>0)oy-=Math.sin(Math.PI*(1-e.leap/.5))*34*S;
     if(e.kb>0)oy-=Math.sin(Math.PI*Math.min(1,e.tumble/.34))*14*S;
     ctx.save();ctx.translate(e.x,e.y+oy);
     if(e.kb>0)ctx.rotate(-e.face*Math.min(1,e.tumble/.34)*Math.PI*.5*Math.sin(Math.PI*Math.min(1,e.tumble/.34)));
@@ -872,7 +905,7 @@ function render(){
     ctx.translate(-e.x,-e.y);drawToy(e,G.t);ctx.restore();
     const top=e.y+oy-E.bh*S;
     if(e.stun>0)for(let i=0;i<3;i++){const a=G.t*5+i*2.1;star(e.x+Math.cos(a)*12*S,top+6*S+Math.sin(a)*3*S,4*S)}
-    if(e.carrying)drawMom(e.x-e.face*4,e.y+oy-E.ch*S,S*.85,{t:G.t,face:e.face,held:true,mood:'worried',rot:-.15*e.face});
+    if(e.carrying){if(E.cat)drawMom(e.x-e.face*30*S,e.y,S,{t:G.t,face:e.face,mood:'happy'});else drawMom(e.x-e.face*4,e.y+oy-E.ch*S,S*.85,{t:G.t,face:e.face,held:true,mood:'worried',rot:-.15*e.face})}
     if(e.hp<e.max){const bw=30*S*(E.boss?2:1);rr(e.x-bw/2,top,bw,4,2,'rgba(0,0,0,.5)');rr(e.x-bw/2,top,bw*Math.max(0,e.hp/e.max),4,2,e.hp/e.max>.4?'#7be07b':'#ff6b6b')}
   }
   // projectiles
@@ -890,7 +923,7 @@ function render(){
   const top=yF(F-1);
   if(G.dad.jokeT>0)sayBubble(dadX,top-112*S,G.dad.joke,230);
   else if(G.dad.sayT>0&&G.dad.say)sayBubble(dadX,top-112*S,G.dad.say);
-  if(G.mom.sayT>0&&G.mom.say){if(G.mom.home)sayBubble(momX,top-110*S,G.mom.say,140);else if(G.mom.carrier){const c=G.mom.carrier;sayBubble(c.x,c.y-(ENEMIES[c.type].ch+60)*S,G.mom.say,140)}}
+  if(G.mom.sayT>0&&G.mom.say){if(G.mom.home)sayBubble(momX,top-110*S,G.mom.say,140);else if(G.mom.carrier){const c=G.mom.carrier,ce=ENEMIES[c.type];sayBubble(ce.cat?c.x-c.face*30*S:c.x,c.y-(ce.cat?110:ce.ch+60)*S,G.mom.say,140)}}
   // banner
   if(G.banner){const b=G.banner,a=Math.min(1,b.t*3,(b.max-b.t)*4+.2);ctx.globalAlpha=a;
     ctx.font='600 17px Fredoka, sans-serif';const tw=Math.min(700,ctx.measureText(b.txt).width)+(b.roman?70:30);const bx=W/2-tw/2,by=12;
@@ -908,6 +941,7 @@ const icons={};
 function makeIcon(fn,w=88,h=88){const c=document.createElement('canvas');c.width=w;c.height=h;const old=ctx;ctx=c.getContext('2d');fn();ctx=old;return c.toDataURL()}
 function buildIcons(){
   for(const k of Object.keys(TRAPS))icons[k]=makeIcon(()=>{if(k==='pillow')drawPillow(44,46,1.4,1);else if(k==='nut')drawTrap({kind:k,lvl:1,anim:0,face:1},44,84,1.05,0);else if(k==='dino')drawTrap({kind:k,lvl:1,anim:0,face:1},40,74,1.5,0);else if(k==='glove')drawTrap({kind:k,lvl:1,anim:0,dir:1},20,46,1.3,0);else if(TRAPS[k].layer==='wall')drawTrap({kind:k,lvl:1,anim:0,dir:1},34,48,1.6,0);else drawTrap({kind:k,lvl:1,anim:0},44,76,1.6,0)});
+  icons.cat=makeIcon(()=>{drawCat(40,70,2.3,{t:0,face:1})});
   icons.dad=makeIcon(()=>{circ(44,44,42,'#ffe4ee');babyHead(44,50,30,0,{cry:true,nohat:true})});
   icons.family=makeIcon(()=>{drawDad(70,150,1.5,{t:0,face:1});drawMom(150,150,1.5,{t:0,face:-1,mood:'happy',wave:true});drawRoman(205,150,1.5,{t:0,face:-1})},280,160);
   icons.sad=makeIcon(()=>{drawRoman(55,195,1.7,{t:.2,face:1,still:true,cry:true});drawDad(200,195,1.1,{t:0,face:-1,style:{cape:false,hat:'none'}});drawMom(198,100,.95,{t:0,face:-1,held:true,mood:'happy',rot:.15})},300,200);
@@ -916,7 +950,7 @@ function buildBar(){
   document.body.classList.toggle('menu',!G);
   if(!G){bar.innerHTML='<div class="chip" style="color:var(--soft)">Help Roman protect Mommy!</div>';return}
   bar.innerHTML=G.L.traps.map((k,i)=>`<button class="trap" data-trap="${k}" title="${TRAPS[k].desc} (key ${i+1})"><img src="${icons[k]}" alt=""><small>${TRAPS[k].name}</small><b>${TRAPS[k].cost}</b></button>`).join('')+
-   `<div class="grow"></div><button class="dad" id="bDad" title="Tantrum: Roman screams and every dad freezes (key T)"><img src="${icons.dad}" alt=""><span>Tantrum!<small id="dadTxt">Freeze every dad</small></span><i class="cool" id="dadCool"></i></button>`;
+   `<div class="grow"></div><button class="dad" id="bDad" title="Tantrum: Roman screams and every dad freezes (key T)"><img src="${icons.dad}" alt=""><span>Tantrum!<small id="dadTxt">Freeze everyone</small></span><i class="cool" id="dadCool"></i></button>`;
 }
 let lastUI='';
 function updateUI(force){
@@ -1020,7 +1054,7 @@ function showShop(){
 function showIntro(li){
   const L=LEVELS[li],prev=li>0?LEVELS[li-1].traps:[],nw=L.traps.filter(k=>!prev.includes(k));
   const grew=li>0&&L.floors>LEVELS[li-1].floors;
-  show(`<div class="card"><h2>Level ${li+1}: ${L.name}</h2>${grew?`<p style="margin:0 0 6px;color:var(--gold);font-weight:600">🏰 The castle grew to ${L.floors} floors!</p>`:''}${nw.length?`<div class="newrow">${nw.map(k=>`<span><img src="${icons[k]}" alt="">New: ${TRAPS[k].name}</span>`).join('')}</div>`:''}<div class="row"><button data-act="levels">Back</button><button class="big" data-act="play" data-l="${li}">Go!</button></div></div>`)}
+  show(`<div class="card"><h2>Level ${li+1}: ${L.name}</h2>${L.foe==='cat'?`<div class="newrow"><span><img src="${icons.cat}" alt="">New attacker: Ricca the cat. She leaps ahead!</span></div>`:''}${grew?`<p style="margin:0 0 6px;color:var(--gold);font-weight:600">🏰 The castle grew to ${L.floors} floors!</p>`:''}${nw.length?`<div class="newrow">${nw.map(k=>`<span><img src="${icons[k]}" alt="">New: ${TRAPS[k].name}</span>`).join('')}</div>`:''}<div class="row"><button data-act="levels">Back</button><button class="big" data-act="play" data-l="${li}">Go!</button></div></div>`)}
 function showWin(){
   const last=G.li===LEVELS.length-1;
   show(`<div class="card"><img class="portrait" src="${icons.family}" alt=""><h2>${last?'Merry Christmas, Roman!':'Mommy stays with Roman!'}</h2><div style="font-size:30px;line-height:1">${starStr(G.stars)}</div><p style="margin:4px 0 0;color:var(--gold);font-weight:600">+${G.earned} presents for the workshop</p><div class="row"><button data-act="levels">Levels</button><button data-act="play" data-l="${G.li}">Replay</button>${last?'':`<button class="big" data-act="intro" data-l="${G.li+1}">Next</button>`}</div></div>`)}
