@@ -277,7 +277,8 @@ function eyes(x1,x2,y,r,t,blinkSeed=0){const bl=((t+blinkSeed)%4)<.12;if(bl){lin
 function drawMom(x,y,s,o){
   ctx.save();ctx.translate(x,y);ctx.scale(s*(o.face||1),s);if(o.rot)ctx.rotate(o.rot);
   const b=o.held?0:Math.sin(o.t*2.5)*1.2,hair='#3b271e';
-  if(!o.held){rr(-9,-20,7,20,3,'#3b2c2c');rr(2,-20,7,20,3,'#3b2c2c');rr(-11,-3,10,4,2,'#5a1a22');rr(1,-3,10,4,2,'#5a1a22')}
+  if(o.carried){for(const [lx,ph] of [[-5.5,0],[5.5,Math.PI]]){ctx.save();ctx.translate(lx,-20);ctx.rotate(Math.sin(o.t*9+ph)*.45);rr(-3.5,0,7,20,3,'#3b2c2c');rr(-5.5,17,10,4,2,'#5a1a22');ctx.restore()}}
+  else if(!o.held){const ws=o.walk?Math.sin(o.t*11):0,l1=Math.max(0,ws)*3,l2=Math.max(0,-ws)*3;rr(-9,-20-l1,7,20,3,'#3b2c2c');rr(2,-20-l2,7,20,3,'#3b2c2c');rr(-11,-3-l1,10,4,2,'#5a1a22');rr(1,-3-l2,10,4,2,'#5a1a22')}
   // hair back
   ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(-16,-60+b);ctx.quadraticCurveTo(-21,-36+b,-17,-28+b);ctx.lineTo(17,-28+b);ctx.quadraticCurveTo(21,-36+b,16,-60+b);ctx.closePath();ctx.fill();
   // coat
@@ -289,7 +290,7 @@ function drawMom(x,y,s,o){
   // arms
   const wave=o.wave?Math.sin(o.t*10)*.5:0;
   ctx.save();ctx.translate(-12,-44+b);ctx.rotate(.25);rr(-3,0,6,22,3,'#a97f50');circ(0,23,3.4,'#f4d8c8');ctx.restore();
-  ctx.save();ctx.translate(12,-44+b);ctx.rotate(o.wave?-2.4+wave:(o.held?-2.6:-.25));rr(-3,0,6,22,3,'#a97f50');circ(0,23,3.4,'#f4d8c8');ctx.restore();
+  ctx.save();ctx.translate(12,-44+b);ctx.rotate(o.wave?-2.4+wave:o.carried?-2.5+Math.sin(o.t*12)*.4:(o.held?-2.6:-.25));rr(-3,0,6,22,3,'#a97f50');circ(0,23,3.4,'#f4d8c8');ctx.restore();
   // head
   rr(-3,-49+b,6,5,2,'#f0cfbd');
   ctx.save();ctx.translate(0,-47+b);ctx.scale(1.32,1.32);ctx.translate(0,47-b);
@@ -326,9 +327,10 @@ function drawDad(x,y,s,o){
   const tk=o.tickle?Math.sin(o.t*30)*.35:0,arm=st.robe?'#8fc3e8':st.coat;
   let a1=o.tickle?-1.2+tk:.2+wk*.5,a2=o.tickle?-1.5-tk:o.joke?-2.6:-.2-wk*.5;
   if(st.pump){a1=-1+wk*.9;a2=-1-wk*.9}
-  const holds=o.wpn&&!o.tickle&&!o.joke&&!o.ouch&&!o.climb;let wAbs=.35;
+  const holds=o.wpn&&!o.tickle&&!o.joke&&!o.ouch&&!o.climb&&!o.carry;let wAbs=.35;
   if(holds){const p=o.swing||0;if(p>0){a2=p<.3?-.9-1.8*(p/.3):-2.7+2.7*((p-.3)/.7);wAbs=a2+Math.PI}else a2=-.9+wk*.15}
   if(o.ouch){a1=-2.7;a2=-2.5}
+  if(o.carry){a1=-1.25+wk*.06;a2=-1.45-wk*.06}
   if(o.climb){const c=Math.sin(o.t*10);a1=-2.9+c*.35;a2=-2.9-c*.35}
   ctx.save();ctx.translate(-12,-47+b);ctx.rotate(a1);rr(-3.5,0,7,22,3,arm);circ(0,23,3.6,'#e9c39f');
   if(st.mug&&!o.ouch){rr(-5,20,10,11,2,'#fff');ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-6,25,3,1.6,4.7);ctx.stroke();rr(-4,21,8,2,1,'#6b3f25')}
@@ -364,8 +366,14 @@ function drawDad(x,y,s,o){
 }
 const SKIN='#f7d5c0';
 function drawWpn(w){
-  if(w==='broom'){line(0,5,0,-40,'#a0703f',2.8);poly([-5,-39,5,-39,9,-56,-9,-56],'#e8c35a');rr(-5.5,-42,11,4,1.5,'#c0392b');ctx.strokeStyle='#c99b35';ctx.lineWidth=.8;for(const x of[-4,0,4]){ctx.beginPath();ctx.moveTo(x*.8,-38);ctx.lineTo(x*1.5,-55);ctx.stroke()}}
-  else{rr(-1.8,-16,3.6,22,1.6,'#2a2a2a');line(0,-16,0,-23,'#b8bec9',1.8);rr(-7,-39,14,16,3,'#d8dde6');ctx.strokeStyle='#a9b0bd';ctx.lineWidth=1.2;for(const x of[-3,0,3]){ctx.beginPath();ctx.moveTo(x,-36);ctx.lineTo(x,-27);ctx.stroke()}}
+  if(w==='roses'){for(const [a,c] of [[-.32,'#e0283f'],[0,'#c41e3a'],[.32,'#ff4f6d']]){ctx.save();ctx.rotate(a);line(0,2,0,-30,'#2e7d3a',1.6);ell(3,-18,3.5,1.6,'#3a9a48',.5);
+      circ(0,-33,5.2,c);ctx.strokeStyle='rgba(90,0,20,.55)';ctx.lineWidth=.9;ctx.beginPath();ctx.arc(0,-33,2.6,0,4.6);ctx.stroke();ctx.restore()}
+    poly([-3.5,6,3.5,6,9,-17,-9,-17],'#ffc9dc');poly([-3.5,6,0,6,-4,-17,-9,-17],'#ffb0cb');rr(-4.5,-3,9,3.4,1.5,'#e0283f')}
+  else if(w==='cane'){ctx.lineCap='round';ctx.lineWidth=4.6;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(0,8);ctx.lineTo(0,-30);ctx.arc(7,-30,7,Math.PI,0);ctx.lineTo(14,-25);ctx.stroke();
+    ctx.setLineDash([3.5,3.5]);ctx.strokeStyle='#e0283f';ctx.stroke();ctx.setLineDash([])}
+  else{line(0,6,0,-40,'#8a5a32',2.4);line(0,-40,0,-34,'#cfcfcf',.8);
+    for(const [x,y,a] of [[-4,-30,-.6],[4,-30,.6],[-2,-26,-.2],[2,-26,.2],[0,-32,0]])ell(x,y,5,2.2,a>0?'#2f8f4a':'#3aa65a',a+1.57);
+    for(const [x,y] of [[-1.5,-29],[1.5,-28],[0,-25.5]])circ(x,y,1.6,'#fff');poly([-4,-35,0,-33,4,-35,4,-31,0,-33,-4,-31],'#e0283f');circ(0,-33,1.4,'#b8172e')}
 }
 function babyHead(cx,cy,R,t,o){
   ctx.save();ctx.translate(cx,cy);ctx.scale(R/16,R/16);
@@ -446,7 +454,7 @@ function drawCat(x,y,s,o){
 function drawToy(e,t){
   if(ENEMIES[e.type].cat){drawCat(e.x,e.y,S*1.15,{t:t+e.wob,face:e.face,walk:!(e.stun>0||e.sleep>0)&&!e.blocked,dizzy:e.stun>0,sleep:e.sleep>0,ouch:e.ouch>0,leap:e.leap>0?1-e.leap/.5:0});return}
   const E=ENEMIES[e.type],s=S*(E.boss?1.55:.95),tt=t+e.wob,moving=!(e.stun>0||e.sleep>0);
-  const o={climb:e.climb>0,wpn:e.wpn,swing:e.swing>0?1-e.swing/.4:0,t:tt,face:e.face,walk:moving&&e.type!=='pogo'&&!e.blocked||e.climb>0,walkSpd:e.type==='jogger'?16:9,dizzy:e.stun>0,sleep:e.sleep>0,ouch:e.ouch>0,style:DAD_STYLES[e.type]};
+  const o={climb:e.climb>0,wpn:e.wpn,swing:e.swing>0?1-e.swing/.4:0,t:tt,face:e.face,walk:moving&&e.type!=='pogo'&&!e.blocked||e.climb>0,walkSpd:e.type==='jogger'?16:9,carry:e.carrying,dizzy:e.stun>0,sleep:e.sleep>0,ouch:e.ouch>0,style:DAD_STYLES[e.type]};
   if(e.type==='pogo'){
     const hop=moving?Math.abs(Math.sin(tt*6))*16:0;
     ctx.save();ctx.translate(e.x,e.y-hop*s);
@@ -879,7 +887,7 @@ let G=null,screen='title',menuT=0;
 function newGame(li){
   const L=LEVELS[li];setLayout(L.floors);
   G={li,L,cookies:L.cookies+25*save.up.ck,wave:-1,queue:[],spawnT:0,breakT:6,enemies:[],traps:{},proj:[],toys:[],parts:[],t:0,
-     mom:{home:true,carrier:null,say:null,sayT:0},dad:{cd:0,joke:null,jokeT:0,tickle:false,throwT:0,throwCd:0,nextToy:'duck',say:null,sayT:0},
+     mom:{home:true,carrier:null,loose:false,d:0,daze:0,say:null,sayT:0},dad:{cd:0,joke:null,jokeT:0,tickle:false,throwT:0,throwCd:0,nextToy:'duck',say:null,sayT:0},
      ro:{d:0,x:0,y:0,seg:null,face:1,walk:false,dash:false,callCd:0},grabs:0,over:false,speed:1,paused:false,inc:0,banner:null,sel:null,shake:0,won:false};
   {const r=G.ro;r.d=dAtFloorX(F-1,dadX);const q=posAt(r.d);r.x=q.x;r.y=q.y;r.seg=q.seg;r.face=topEven?-1:1}
   closePop();buildBar();updateUI(true);YETI.st='idle';YETI.dur=0;YETI.sayT=0;YETI.chatT=6;
@@ -896,7 +904,7 @@ function startWave(){
 }
 function spawn(type,ef=0){
   const E=ENEMIES[type],hp=E.hp*G.L.hpMul*(1+.1*G.wave);
-  const e={leap:0,leapT:1.5+Math.random()*1.5,wpn:E.cat?null:E.boss||Math.random()<.5?'broom':'spatula',swing:0,acd:0,blocked:false,say:null,sayT:0,ouch:0,lastLego:null,type,hp,max:hp,d:0,x:20,y:GROUND,seg:segs[0],sleep:0,stun:0,kb:0,kbv:0,tumble:0,slowed:false,carrying:false,hop:0,face:1,wob:Math.random()*10,hit:0};
+  const e={leap:0,leapT:1.5+Math.random()*1.5,fo:34+Math.random()*40,mv:1,wpn:E.cat?null:E.boss?'mistle':pick(['roses','cane','mistle']),swing:0,acd:0,blocked:false,say:null,sayT:0,ouch:0,lastLego:null,type,hp,max:hp,d:0,x:20,y:GROUND,seg:segs[0],sleep:0,stun:0,kb:0,kbv:0,tumble:0,slowed:false,carrying:false,hop:0,face:1,wob:Math.random()*10,hit:0};
   if(ef>0){e.climb=1.8;e.cf=ef;e.seg={stair:true,floor:ef,x1:0,x2:1,len:1,d0:0};e.face=ef%2?-1:1;e.x=entryX(ef);e.y=GROUND}
   G.enemies.push(e);
   if(E.boss){banner('Big Dad is here! "Date night, no excuses!"',true,4);G.shake=.4}
@@ -915,10 +923,17 @@ function bounceEnemy(e){
 const dadCD=()=>35-5*save.up.dad,E2=e=>ENEMIES[e.type],pick=a=>a[Math.floor(Math.random()*a.length)];
 function callCD(){return 25-3*save.up.dad}
 function callRoman(){if(!G||G.over||G.paused||!G.mom.carrier||G.ro.dash||G.ro.callCd>0)return;G.ro.dash=true;G.dad.say='Coming, Mommy!';G.dad.sayT=1.6;sfx('wave');updateUI(true)}
+function momAt(d){const dir=topEven?1:-1;if(d<=pathLen){const q=posAt(d);return{x:q.x,y:q.y,seg:q.seg}}return{x:momX-dir*36+dir*(d-pathLen),y:yF(F-1),seg:segs[segs.length-1]}}
+function momLoc(){const m=G.mom;if(m.carrier){const c=m.carrier;return{d:c.d,x:c.x,y:c.y,seg:c.seg}}if(m.home)return{d:pathLen+36,x:momX,y:yF(F-1),seg:segs[segs.length-1]};const q=momAt(m.d);return{d:m.d,x:q.x,y:q.y,seg:q.seg}}
+function dropMom(e){e.carrying=false;G.mom.carrier=null;G.mom.home=false;G.mom.loose=true;G.mom.d=Math.max(0,e.d);G.mom.daze=.7;G.ro.dash=false}
+function grabMom(e){const E=ENEMIES[e.type],first=G.mom.home;G.mom.home=false;G.mom.loose=false;G.mom.carrier=e;e.carrying=true;e.d=Math.min(e.d,pathLen);sfx('grab');
+  if(first){G.grabs++;yetiMood('shock',2.2,E.cat?'Ricca, no!':'Hey! Put Mommy down!');banner(E.cat?'Ricca is luring Mommy away! Tap "Call Roman!"':'Dad grabbed Mommy! Tap "Call Roman!" to send him after her!',false);G.dad.say='MOMMY! NOOO!';G.dad.sayT=2.5}
+  else{yetiMood('shock',1.6,'Not again!');popText(e.x,e.y-70*S,'Tag, my turn!','#fff6ec')}
+  G.mom.say=E.cat?'Aww, kitty! Wait for me!':pick(['Ooh, date night?','Put me down!','Not you too!']);G.mom.sayT=2.2;e.say=E.cat?'Mrrrow~':pick(['Date night!','Got her!','Shhh, quiet!','My turn!']);e.sayT=2.2;updateUI(true)}
 function romanRescue(e){const r=G.ro,E=ENEMIES[e.type];r.dash=false;r.callCd=callCD();
-  e.carrying=false;G.mom.home=true;G.mom.carrier=null;e.stun=Math.max(e.stun,E.boss?1.2:2.6);e.kb=.34;e.kbv=-240;e.tumble=0;e.say=null;
-  sparkle(e.x,e.y-30*S,16,'#ffc94a');sparkle(momX,yF(F-1)-40*S,20,'#ff7aa8');sfx('save');sfx('punch');G.shake=.2;
-  popText(e.x,e.y-E.bh*S-6,E.cat?'MROW?!':'OOF!','#ffd84a');banner('Roman saved Mommy!',false,2.5);
+  dropMom(e);e.stun=Math.max(e.stun,E.boss?1.2:2.6);e.kb=.34;e.kbv=-240;e.tumble=0;e.say=null;
+  sparkle(e.x,e.y-30*S,16,'#ffc94a');sparkle(e.x,e.y-40*S,20,'#ff7aa8');sfx('save');sfx('punch');G.shake=.2;
+  popText(e.x,e.y-E.bh*S-6,E.cat?'MROW?!':'OOF!','#ffd84a');banner('Roman saved Mommy! Get her home!',false,2.5);
   G.mom.say='My little hero!';G.mom.sayT=2.2;G.dad.say='MY MOMMY!';G.dad.sayT=2;yetiMood('cheer',2,'Go Roman!');updateUI(true)}
 function dadJoke(){
   if(!G||G.over||G.paused||G.dad.cd>0)return;
@@ -958,7 +973,7 @@ function update(dt){
     switch(T.kind){
       case'lego':for(const e of near(28,e=>!E(e).legoImmune&&!E(e).jumps)){hurt(e,34*m*(e.slowed?1.7:1)*dt);if(e.lastLego!==T){e.lastLego=T;e.ouch=.6;popText(e.x,e.y-E(e).bh*S-8,E(e).cat?pick(['MEOW!','MRROW!','HISS!']):pick(['OUCH!','MY FOOT!','WHO LEFT THIS?!','OW OW OW!']),'#ffd84a')}}break;
       case'bubble':if(T.cd<=0){const ts=near(250);if(ts.length){ts.sort((a,b)=>Math.abs(a.x-T.x)-Math.abs(b.x-T.x));T.dir=Math.sign(ts[0].x-T.x)||T.dir;G.proj.push({x:T.x+T.dir*26*S,y:wallY(T.f),tg:ts[0],dmg:22*m,life:2});T.cd=.9;T.anim=.15;sfx('bubble')}}break;
-      case'glove':if(T.cd<=0){const ts=near(48);if(ts.length){const tg=ts[0];T.dir=Math.sign(tg.x-T.x)||T.dir;for(const e of ts){hurt(e,18*m);popText(e.x,e.y-E(e).bh*S-8,'BONK!','#ffd84a');const k=E(e).boss?90:270;e.kbv=e.carrying?k:-k;e.kb=.34;e.tumble=0;e.sleep=0}T.cd=Math.max(1.2,2.8-.4*T.lvl);T.anim=.3;sfx('punch');G.shake=.08}}break;
+      case'glove':if(T.cd<=0){const ts=near(48);if(ts.length){const tg=ts[0];T.dir=Math.sign(tg.x-T.x)||T.dir;for(const e of ts){hurt(e,18*m);popText(e.x,e.y-E(e).bh*S-8,'BONK!','#ffd84a');const k=E(e).boss?90:270;e.kbv=e.mv<0?k:-k;e.kb=.34;e.tumble=0;e.sleep=0}T.cd=Math.max(1.2,2.8-.4*T.lvl);T.anim=.3;sfx('punch');G.shake=.08}}break;
       case'pillow':
         if(T.drop>0){T.drop-=dt;if(T.drop<=0){for(const e of near(50)){hurt(e,110*m);e.stun=Math.max(e.stun,E(e).boss?.3:.9);popText(e.x,e.y-E(e).bh*S-8,pick(['EWWW!','STINKY!','GROSS!']),'#9be36b')}for(let i=0;i<10;i++)part({k:'stink',x:T.x+(Math.random()-.5)*44,y:yF(T.f)-20*S,vx:(Math.random()-.5)*30,vy:-20-Math.random()*25,life:1.4,max:1.4});T.rest=.45;T.cd=3.4;G.shake=.15;sfx('thump');}}
         else if(T.cd<=0&&T.rest<=0&&near(26).length)T.drop=.22;
@@ -988,12 +1003,12 @@ function update(dt){
       if(e.climb<=0){e.climb=0;const sg=segs.find(g=>!g.stair&&g.floor===f);e.d=sg.d0;const q=posAt(e.d);e.x=q.x;e.y=q.y;e.seg=q.seg}
       continue}
     if(e.kb<=0&&!(e.stun>0)&&!(e.sleep>0)&&!e.seg.stair&&e.hop<=0&&!(e.leap>0)&&units.length){
-      e.acd-=dt;const dir=(Math.sign(e.seg.x2-e.seg.x1)||1)*(e.carrying?-1:1);let tg=null;
+      e.acd-=dt;const dir=(Math.sign(e.seg.x2-e.seg.x1)||1)*(e.mv<0?-1:1);let tg=null;
       for(const T of units)if(T.f===e.seg.floor&&!(T.down>0)){const ux=T.kind==='dino'?T.ux:T.x,ah=(ux-e.x)*dir;
         if(Math.abs(ux-e.x)<26)tg=tg||T;if(T.kind==='nut'&&!E.jumps&&ah>0&&ah<24){e.blocked=true;tg=T}}
       if(!e.blocked&&!E.jumps)for(const o of G.enemies){if(o===e)break;if(o.blocked&&o.seg.floor===e.seg.floor&&!o.seg.stair){const ah=(o.x-e.x)*dir;if(ah>0&&ah<18){e.blocked=true;break}}}
       if(tg&&e.acd<=0){e.acd=E.boss?1.2:1;e.swing=.4;tg.hp-=E.boss?80:18*G.L.hpMul/1.5;tg.hit=.15;const ux=tg.kind==='dino'?tg.ux:tg.x;
-        if(Math.random()<.15)popText((e.x+ux)/2,e.y-60*S,pick(!e.wpn?['Scratch!','Hiss!','Swat!']:e.wpn==='broom'?['SWISH!','Shoo!','Sweep sweep!']:['SMACK!','Flip!','Pancake time!']),'#fff6ec');
+        if(Math.random()<.15)popText((e.x+ux)/2,e.y-60*S,pick(!e.wpn?['Scratch!','Hiss!','Swat!']:e.wpn==='roses'?['Petals!','For you!','Smell these!']:e.wpn==='cane'?['BONK!','Sweet!','Candy cane!']:['Mwah!','Kiss me!','Mistletoe!']),'#fff6ec');
         if(tg.hp<=0){tg.hp=0;tg.down=tg.kind==='nut'?7:6;tg.anim=0;sfx('thump');popText(ux,yF(tg.f)-50*S,tg.kind==='nut'?'Man down!':'Rawr...','#cdbfe8')}}
     }
     if(e.kb>0){e.kb-=dt;e.tumble+=dt;e.d=Math.max(0,Math.min(pathLen-1,e.d+e.kbv*dt));if(e.kb<=0){e.stun=Math.max(e.stun,E.boss?.2:.55);e.tumble=0}}
@@ -1001,22 +1016,25 @@ function update(dt){
     else if(e.sleep>0){e.sleep-=dt;if(Math.random()<dt*1.5)part({k:'text',x:e.x+8,y:e.y-45*S,txt:'z',col:'#cdbfe8',vy:-20,vx:10,life:1,max:1})}
     else{
       let sp=E.spd*(e.slowed?.45:1)*(e.carrying?1.25:1);
-      if(E.cat&&!e.carrying){e.leapT-=dt;if(e.leapT<=0&&!(e.leap>0)&&e.d<pathLen-40){e.leap=.5;e.leapT=2.4+Math.random()*1.4;e.blocked=false;if(Math.random()<.5)popText(e.x,e.y-60*S,pick(['Meow!','Mrrp!','Boing!']),'#fff6ec')}
+      const goal=e.carrying?0:G.mom.home?pathLen:G.mom.carrier?G.mom.carrier.d+e.fo:G.mom.d;
+      if(E.cat&&!e.carrying){e.leapT-=dt;if(e.leapT<=0&&!(e.leap>0)&&goal-e.d>60&&e.d<pathLen-40){e.leap=.5;e.leapT=2.4+Math.random()*1.4;e.blocked=false;if(Math.random()<.5)popText(e.x,e.y-60*S,pick(['Meow!','Mrrp!','Boing!']),'#fff6ec')}
         if(e.leap>0){sp+=250;e.blocked=false}}
       if(e.blocked){}
-      else if(e.carrying){e.d-=sp*dt;if(e.d<=0){e.d=0;lose();}}
-      else if(e.d<pathLen)e.d=Math.min(pathLen,e.d+sp*dt);
-      else if(G.mom.home){G.mom.home=false;G.mom.carrier=e;e.carrying=true;G.grabs++;sfx('grab');yetiMood('shock',2.2,E.cat?'Ricca, no!':'Hey! Put Mommy down!');banner(E.cat?'Ricca is luring Mommy away! Tap "Call Roman!"':'Dad grabbed Mommy! Tap "Call Roman!" to send him after her!',false);G.mom.say=E.cat?'Aww, kitty! Wait for me!':'Ooh, date night?';G.mom.sayT=2.5;G.dad.say='MOMMY! NOOO!';G.dad.sayT=2.5;e.say=E.cat?'Mrrrow~':pick(['Date night!','Got her!','Shhh, quiet!']);e.sayT=2.5}
+      else if(e.carrying){e.mv=-1;e.d-=sp*dt;if(e.d<=0){e.d=0;lose();}}
+      else if(G.mom.loose&&Math.abs(e.d-G.mom.d)<10&&G.mom.daze<=.3)grabMom(e);
+      else if(Math.abs(goal-e.d)>2){e.mv=Math.sign(goal-e.d);e.d=Math.max(0,Math.min(pathLen,e.d+e.mv*Math.min(Math.abs(goal-e.d),sp*dt)))}
+      else if(G.mom.home&&e.d>=pathLen-.5)grabMom(e);
     }
     const p=posAt(e.d);e.x=p.x;e.y=p.y;e.seg=p.seg;
-    const dir=Math.sign(p.seg.x2-p.seg.x1)||1;e.face=e.carrying?-dir:dir;
+    const dir=Math.sign(p.seg.x2-p.seg.x1)||1;e.face=e.mv<0?-dir:dir;
   }
   // Roman patrols toward the attack, throws toys, and dashes to rescue Mommy when called
   G.dad.tickle=false;G.dad.throwCd-=dt;if(G.dad.throwT>0)G.dad.throwT-=dt;
+  if(G.mom.loose){G.mom.daze-=dt;if(G.mom.daze<=0){G.mom.d+=46*dt*(G.speed?1:1);if(G.mom.d>=pathLen+36){G.mom.loose=false;G.mom.home=true;sparkle(momX,yF(F-1)-40*S,20,'#ff7aa8');sfx('save');banner('Mommy is back! Date night is cancelled.',false,2.2);yetiMood('cheer',2,"Mommy's back!");G.mom.say='Roman, my hero!';G.mom.sayT=2;G.dad.say='MINE!';G.dad.sayT=2;updateUI(true)}}}
   {const r=G.ro,home=dAtFloorX(F-1,dadX);r.callCd=Math.max(0,r.callCd-dt);
    const car=G.mom.carrier;if(!car)r.dash=false;
    let lead=car;if(!lead){for(const e of G.enemies)if(e.hp>0&&!(e.climb>0)&&(!lead||e.d>lead.d))lead=e}
-   const goal=r.dash?car.d:lead?Math.min(home,lead.carrying?lead.d+40:lead.d+110):home;
+   const goal=r.dash?car.d:G.mom.loose?Math.min(home,G.mom.d+26):lead?Math.min(home,lead.carrying?lead.d+40:lead.d+110):home;
    const dd=goal-r.d,v=r.dash?Math.sign(dd)*Math.min(520,Math.abs(dd)/dt):Math.sign(dd)*Math.min(72,Math.abs(dd)*2.5);
    r.d=Math.max(0,Math.min(pathLen,r.d+v*dt));const av=Math.abs(v);r.walk=r.walk?av>4:av>10;
    const q=posAt(r.d),mx=q.x-r.x;r.x=q.x;r.y=q.y;r.seg=q.seg;
@@ -1024,7 +1042,7 @@ function update(dt){
    if(watch){if(Math.abs(watch.x-r.x)>8)r.face=Math.sign(watch.x-r.x)}else if(r.walk&&Math.abs(mx)>.05)r.face=Math.sign(mx);
    if(r.dash){if(Math.random()<dt*30)part({k:'spark',x:r.x-r.face*10*S,y:r.y-8*S,vx:-r.face*60,vy:-20,col:'#fff',life:.35,max:.35});
      if(Math.abs(r.d-car.d)<20)romanRescue(car)}
-   let tg=null,bd=120;if(!r.seg.stair)for(const e of G.enemies)if(onFloor(e,r.seg.floor)&&e.hp>0&&(e.carrying||(onFloor(e,F-1)&&Math.abs(e.x-momX)<140))){const d=Math.abs(e.x-r.x);if(d<bd){bd=d;tg=e}}
+   const ml=momLoc();let tg=null,bd=120;if(!r.seg.stair)for(const e of G.enemies)if(onFloor(e,r.seg.floor)&&e.hp>0&&(e.carrying||(ml.seg&&onFloor(e,ml.seg.floor)&&Math.abs(e.x-ml.x)<140))){const d=Math.abs(e.x-r.x);if(d<bd){bd=d;tg=e}}
    if(tg){G.dad.tickle=true;if(!r.dash&&Math.abs(tg.x-r.x)>8)r.face=Math.sign(tg.x-r.x);
      if(G.dad.throwCd<=0&&!r.dash){const sx=r.x+r.face*8*S,sy=r.y-48*S;
        G.toys.push({sx,sy,x:sx,y:sy,tg,t:0,dur:.32+bd/900,kind:G.dad.nextToy,rot:0,dmg:8*(1+.25*save.up.dad)});
@@ -1040,7 +1058,7 @@ function update(dt){
   // deaths
   for(const e of G.enemies)if(e.hp<=0&&!e.dead){
     e.dead=true;const E=ENEMIES[e.type];yetiMood('cheer',1.1,pick(['Bye, Dad!','Yay Roman!','See ya!','Ha! Go home!']),.2);G.cookies+=E.reward;sparkle(e.x,e.y-20*S,E.boss?40:10,E.boss?'#ff7aa8':'#ffc94a');sfx('pop');
-    if(G.mom.carrier===e){G.mom.home=true;G.mom.carrier=null;sparkle(momX,yF(F-1)-40*S,20,'#ff7aa8');sfx('save');banner('Mommy is back! Date night is cancelled.',false,2.5);yetiMood('cheer',2,"Mommy's back!");G.mom.say='Roman, my hero!';G.mom.sayT=2;G.dad.say='MINE!';G.dad.sayT=2}
+    if(G.mom.carrier===e){dropMom(e);sparkle(e.x,e.y-40*S,20,'#ff7aa8');sfx('save');banner('Mommy is free! Keep the others away!',false,2.5);yetiMood('cheer',2,'Run, Mommy!');G.mom.say=pick(['Coming, Roman!','Phew!','Heading home!']);G.mom.sayT=2;G.dad.say='MOMMY! COME BACK!';G.dad.sayT=2}
     if(E.boss){G.dad.say='Bye bye, Big Dad!';G.dad.sayT=3}
     popText(e.x,e.y-E.bh*S,E.cat?pick(['Mrow...','Hiss!','*naps*','Fine, no treats.']):pick(GIVEUP),'#fff6ec');
   }
@@ -1113,11 +1131,13 @@ function render(){
   // mom & dad
   const mface=topEven?-1:1;
   if(G.mom.home){ell(momX,yF(F-1)-1,16*S,4*S,'rgba(20,10,40,.22)')}
+  if(G.mom.loose){const ml=momLoc(),dir=ml.seg&&ml.d<=pathLen?(Math.sign(ml.seg.x2-ml.seg.x1)||1):(topEven?1:-1);ell(ml.x,ml.y-1,16*S,4*S,'rgba(20,10,40,.22)');
+    drawMom(ml.x,ml.y,S,{t:G.t,face:dir,walk:G.mom.daze<=0,mood:'worried'});if(G.mom.daze>0)for(let i=0;i<3;i++){const a=G.t*5+i*2.1;star(ml.x+Math.cos(a)*12*S,ml.y-112*S+Math.sin(a)*3*S,4*S)}}
   if(G.mom.home)drawMom(momX,yF(F-1),S,{t:G.t,face:mface,mood:G.enemies.some(e=>onFloor(e,F-1))?'worried':'happy',wave:G.won});
   ell(G.ro.x,G.ro.y-1,10*S,3*S,'rgba(20,10,40,.25)');
   drawRoman(G.ro.x,G.ro.y,S*.7,{t:G.t,face:G.ro.face,walk:G.ro.walk,dash:G.ro.dash,still:!G.dad.tickle&&!G.ro.walk,throwP:G.dad.tickle&&G.dad.jokeT<=0?(G.dad.throwT>0?1-G.dad.throwT/.32:.0):null,toy:G.dad.throwT>0?null:G.dad.nextToy,cry:G.dad.jokeT>0});
   // enemies
-  const es=[...G.enemies].sort((a,b)=>a.y-b.y);
+  const es=[...G.enemies].sort((a,b)=>a.y-b.y);let carryDraw=null;
   for(const e of es){
     const E=ENEMIES[e.type];
     ell(e.x,e.y-1,(E.boss?30:16)*S,4*S,'rgba(20,10,40,.25)');
@@ -1129,9 +1149,10 @@ function render(){
     ctx.translate(-e.x,-e.y);drawToy(e,G.t);ctx.restore();
     const top=e.y+oy-E.bh*S;
     if(e.stun>0)for(let i=0;i<3;i++){const a=G.t*5+i*2.1;star(e.x+Math.cos(a)*12*S,top+6*S+Math.sin(a)*3*S,4*S)}
-    if(e.carrying){if(E.cat)drawMom(e.x-e.face*30*S,e.y,S,{t:G.t,face:e.face,mood:'happy'});else drawMom(e.x-e.face*4,e.y+oy-E.ch*S,S*.85,{t:G.t,face:e.face,held:true,mood:'worried',rot:-.15*e.face})}
+    if(e.carrying){if(E.cat)drawMom(e.x-e.face*30*S,e.y,S,{t:G.t,face:e.face,mood:'happy'});else carryDraw=[e,oy,E]}
     if(e.hp<e.max){const bw=30*S*(E.boss?2:1);rr(e.x-bw/2,top,bw,4,2,'rgba(0,0,0,.5)');rr(e.x-bw/2,top,bw*Math.max(0,e.hp/e.max),4,2,e.hp/e.max>.4?'#7be07b':'#ff6b6b')}
   }
+  if(carryDraw){const [e,oy,E]=carryDraw,ds=S*(E.boss?1.55:.95),hx=e.x+e.face*10*ds,hy=e.y+oy-36*ds;ctx.save();ctx.translate(hx,hy);ctx.rotate(-e.face*1.22);drawMom(0,18*S*.9,S*.9,{t:G.t,face:e.face,carried:true,mood:'worried'});ctx.restore()}
   // projectiles
   for(const b of G.proj)drawPaci(b.x,b.y,.9);
   for(const b of G.toys)drawToyProj(b.x,b.y,b.kind,b.rot,S);
@@ -1148,7 +1169,7 @@ function render(){
   const top=yF(F-1);
   if(G.dad.jokeT>0)sayBubble(G.ro.x,G.ro.y-62*S,G.dad.joke,230);
   else if(G.dad.sayT>0&&G.dad.say)sayBubble(G.ro.x,G.ro.y-62*S,G.dad.say);
-  if(G.mom.sayT>0&&G.mom.say){if(G.mom.home)sayBubble(momX,top-110*S,G.mom.say,140);else if(G.mom.carrier){const c=G.mom.carrier,ce=ENEMIES[c.type];sayBubble(ce.cat?c.x-c.face*30*S:c.x,c.y-(ce.cat?110:ce.ch+60)*S,G.mom.say,140)}}
+  if(G.mom.sayT>0&&G.mom.say){if(G.mom.home)sayBubble(momX,top-110*S,G.mom.say,140);else if(G.mom.loose){const ml=momLoc();sayBubble(ml.x,ml.y-125*S,G.mom.say,140)}else if(G.mom.carrier){const c=G.mom.carrier,ce=ENEMIES[c.type];sayBubble(ce.cat?c.x-c.face*30*S:c.x,c.y-(ce.cat?110:ce.ch+60)*S,G.mom.say,140)}}
   // incoming batch marker at its entrance
   if(!G.over&&G.queue.length&&G.queue[0].first&&G.spawnT<3.4){
     const q=G.queue[0],f=q.f,n=q.batch.types.length,pw=30+n*30,ph=34,right=f%2===1&&f>0;
