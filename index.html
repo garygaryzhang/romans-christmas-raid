@@ -629,16 +629,31 @@ function drawBG(){
     for(let bx=10;bx>L0-60;bx-=52)sky.push([bx-46,46,90+r2()*120,(r2()*4)|0]);
     for(let bx=950;bx<L0+WW;bx+=52)sky.push([bx,46,90+r2()*120,(r2()*4)|0]);
     for(const s of sky)tw(...s);
-    // the "Batman" tower: tall slab, pointed crown, two spire ears
-    const bw=66,bx=OX>=96?Math.round(-OX/2-bw/2-4):528,bt=OX>=96?128:162,c1='#3b2b70';
-    ctx.save();ctx.shadowColor='rgba(140,190,255,.35)';ctx.shadowBlur=18;rr(bx,bt,bw,GROUND-bt,0,c1);ctx.restore();
-    poly([bx+14,bt,bx+bw/2,bt-46,bx+bw-14,bt],c1);
-    poly([bx,bt,bx,bt-60,bx+7,bt-128,bx+14,bt-60,bx+16,bt],c1);
-    poly([bx+bw-16,bt,bx+bw-14,bt-60,bx+bw-7,bt-128,bx+bw,bt-60,bx+bw,bt],c1);
-    poly([bx+20,bt,bx+bw/2,bt-38,bx+bw-20,bt],'rgba(150,200,255,.55)');rr(bx,bt,bw,5,0,'rgba(170,215,255,.8)');line(bx+7,bt-60,bx+7,bt-124,'rgba(170,215,255,.6)',1.5);line(bx+bw-7,bt-60,bx+bw-7,bt-124,'rgba(170,215,255,.6)',1.5);
-    rr(bx,bt,6,GROUND-bt,0,'rgba(255,255,255,.1)');rr(bx+bw-6,bt,6,GROUND-bt,0,'rgba(0,0,0,.15)');
-    for(let wy=bt+8;wy<GROUND-6;wy+=8)for(let wx=bx+8;wx<bx+bw-6;wx+=8)if(r()>.5)ctx.fillStyle='rgba(190,220,255,.55)',ctx.fillRect(wx,wy,4,3);
-    for(const ex of [bx+7,bx+bw-7]){circ(ex,bt-128,5,'rgba(255,60,60,.3)');circ(ex,bt-128,2,'#ff5a5a')}}
+    // the "Batman" tower (AT&T style): slab with sloped lower wings, two tall pointed ears, gable between
+    {const side=OX>=96,bw=66,bx=side?Math.round(-OX/2-bw/2):530,bt=side?122:168,c=bx+bw/2,eh=112,
+      g=ctx.createLinearGradient(bx-30,0,bx+bw+30,0);g.addColorStop(0,'#5a4c98');g.addColorStop(.45,'#3e3178');g.addColorStop(1,'#2a1f58');
+      const wing='#33276a',glow='rgba(175,220,255,.85)';
+    ctx.save();ctx.shadowColor='rgba(140,190,255,.45)';ctx.shadowBlur=22;
+    // lower base + sloped wings
+    poly([bx-30,GROUND,bx-30,GROUND-58,bx-18,GROUND-70,bx+bw+18,GROUND-70,bx+bw+30,GROUND-58,bx+bw+30,GROUND],wing);
+    poly([bx-18,GROUND,bx-18,GROUND-140,bx,GROUND-168,bx,GROUND],wing);poly([bx+bw+18,GROUND,bx+bw+18,GROUND-140,bx+bw,GROUND-168,bx+bw,GROUND],wing);
+    // shaft
+    ctx.fillStyle=g;ctx.fillRect(bx,bt,bw,GROUND-bt);
+    // ears and gable
+    const earL=[bx,bt+1,bx,bt-50,bx+10,bt-eh,bx+20,bt-50,bx+20,bt+1],earR=[bx+bw-20,bt+1,bx+bw-20,bt-50,bx+bw-10,bt-eh,bx+bw,bt-50,bx+bw,bt+1];
+    const eg=ctx.createLinearGradient(0,bt-eh,0,bt);eg.addColorStop(0,'#8f86d8');eg.addColorStop(1,'#5a4ca6');poly(earL,eg);const eg2=ctx.createLinearGradient(0,bt-eh,0,bt);eg2.addColorStop(0,'#6a60b8');eg2.addColorStop(1,'#3c3080');poly(earR,eg2);poly([bx+18,bt+1,c,bt-56,bx+bw-18,bt+1],'#4b3e8e');ctx.restore();
+    ctx.fillStyle='rgba(255,255,255,.18)';for(const e of [earL,earR]){ctx.beginPath();ctx.moveTo(e[0],e[1]);ctx.lineTo(e[2],e[3]);ctx.lineTo(e[4],e[5]);ctx.lineTo(e[4],e[1]);ctx.fill()}
+    // lit crown details
+    poly([bx+25,bt,c,bt-42,bx+bw-25,bt],'rgba(150,205,255,.55)');
+    for(const e of [earL,earR]){ctx.strokeStyle=glow;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(e[2],e[3]);ctx.lineTo(e[4],e[5]);ctx.lineTo(e[6],e[7]);ctx.stroke()}
+    line(bx+18,bt,c,bt-56,glow,1.4);line(c,bt-56,bx+bw-18,bt,glow,1.4);
+    rr(bx,bt-1,bw,4,0,glow);
+    // glass "face" bay under the gable
+    const fg=ctx.createLinearGradient(0,bt,0,bt+110);fg.addColorStop(0,'rgba(185,225,255,.75)');fg.addColorStop(1,'rgba(185,225,255,0)');ctx.fillStyle=fg;ctx.fillRect(c-9,bt+4,18,110);
+    // mullions + windows
+    ctx.fillStyle='rgba(0,0,0,.18)';for(let x=bx+4;x<bx+bw;x+=6)ctx.fillRect(x,bt+4,1,GROUND-bt-4);
+    for(let wy=bt+10;wy<GROUND-74;wy+=7)for(let wx=bx+2;wx<bx+bw-3;wx+=6)if((wx<c-10||wx>c+8||wy>bt+114)&&r()>.55)ctx.fillStyle='rgba(200,225,255,.6)',ctx.fillRect(wx,wy,3,3);
+    for(const ex of [bx+8,bx+bw-8]){circ(ex,bt-eh-1,6,'rgba(255,60,60,.3)');circ(ex,bt-eh-1,2.2,'#ff5a5a')}}}
   // Broadway honky-tonks (street level, both sides)
   {const r3=rnd(23),bricks=['#7a3b34','#8a5a3c','#5b4a7a','#3f5a6e','#6e3550','#7c6a3a'],
      signs=[['HONKY TONK','#ff4fa3'],['LIVE MUSIC','#4fe3ff'],['BOOTS','#ffd84a'],['BBQ','#ff7a3a'],['COLD BEER','#7dff6a'],['GUITAR','#ff4fa3'],['DANCE','#4fe3ff']];let si=0;
