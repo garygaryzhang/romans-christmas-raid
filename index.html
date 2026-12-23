@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Dad's Christmas Raid</title>
-<meta name="claude:search" content="A funny Christmas castle defense game where baby Roman guards Mommy at the top of a tower and Dad and Ricca the leaping grey tabby cat try to sneak her off for date night. Place Lego bricks, spilled milk, whoopee cushions, pacifier launchers, boxing gloves, stinky diaper drops and lullabies on the floors and walls, send in nutcracker soldiers and dino buddies, then throw a tantrum to freeze everyone. A side-view multi-floor trap defense game with five snowy levels, a Big Dad boss and workshop upgrades.">
+<meta name="claude:search" content="A funny Christmas castle defense game where baby Roman guards Mommy at the top of a tower and Dad and Ricca the leaping grey tabby cat try to sneak her off for date night. Place Lego bricks, spilled milk, fire cannons, pacifier launchers, boxing gloves, stinky diaper drops and lullabies on the floors and walls, send in nutcracker soldiers and dino buddies, then throw a tantrum to freeze everyone. A side-view multi-floor trap defense game with five snowy levels, a Big Dad boss and workshop upgrades.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -74,10 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 #pop b{display:block;margin-bottom:6px}
 #pop button{min-height:38px;padding:4px 10px;font-size:14px}
 #pop{white-space:normal;max-width:min(360px,92%);padding:10px 10px 8px}
-#pop .ph{margin:2px 0 6px;color:var(--gold)}
-#pop .picks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-#pop .pk{display:flex;flex-direction:column;align-items:center;width:80px;padding:4px 2px 5px;background:#1d1438;line-height:1.1}
-#pop .pk img{width:48px;height:48px}#pop .pk small{font-size:11px;color:var(--soft);font-weight:500}#pop .pk span{color:var(--gold)}
+#bar.nudge{animation:nudge .5s ease 2}@keyframes nudge{50%{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,74,.45)}}
 #pop .own{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}#pop .own img{width:44px;height:44px}#pop .own b{margin:0;text-align:left}#pop .own small{display:block;color:var(--soft);font-weight:500}
 #pop .prow{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
 #pop .px{position:absolute;top:-12px;right:-12px;min-height:32px;width:32px;padding:0;border-radius:50%;background:var(--red)}
@@ -144,7 +141,6 @@ const W=960,H=480,GROUND=452,XL=56,XR=904,ST=60;
 const TRAPS={
   lego:{name:'Lego bricks',cost:40,layer:'floor',desc:'MY FOOT! Hurts every dad who steps on it, extra on spilled milk.'},
   honey:{name:'Spilled milk',cost:45,layer:'floor',desc:'Slippery! Slows dads down, even when they are carrying Mommy.'},
-  bounce:{name:'Whoopee cushion',cost:80,layer:'floor',desc:'PFFFT! Blasts a dad back down to the floor below.'},
   bubble:{name:'Pacifier launcher',cost:70,layer:'wall',desc:'Wall trap. Fires pacifiers along its floor.'},
   glove:{name:'Boxing glove',cost:75,layer:'wall',desc:'Wall trap. BONK! Punches a dad back into the traps he just passed.'},
   pillow:{name:'Diaper drop',cost:90,layer:'wall',desc:'Ceiling trap. A stinky diaper lands on dads and leaves them dizzy.'},
@@ -170,9 +166,9 @@ const LEVELS=[
    waves:[['dd','dd1'],['dc','dd1','cc'],['dd','dc1','dd','cc1']]},
   {name:"Ricca's big leap",floors:3,cookies:180,hpMul:2,traps:['lego','honey','bubble','glove','pillow','nut','dino','cannon','rocket'],
    waves:[['dc','dd1','cc'],['dd','cc1','dc','dd1'],['dc','cc1','dd','dc1','cc']]},
-  {name:'Dad and cat team',floors:4,cookies:220,hpMul:2.1,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby','nut','dino','cannon','rocket'],
+  {name:'Dad and cat team',floors:4,cookies:220,hpMul:2.1,traps:['lego','honey','bubble','glove','pillow','lullaby','nut','dino','cannon','rocket'],
    waves:[['dd','dc1','cc2'],['dc','dd2','cc1','dd'],['dd1','cc','dc2','dd','cc1']]},
-  {name:'Big Dad',floors:5,cookies:300,hpMul:2.2,traps:['lego','honey','bounce','bubble','glove','pillow','lullaby','nut','dino','cannon','rocket'],foe:'boss',
+  {name:'Big Dad',floors:5,cookies:300,hpMul:2.2,traps:['lego','honey','bubble','glove','pillow','lullaby','nut','dino','cannon','rocket'],foe:'boss',
    waves:[['dc','dd1','cc2'],['dd','dc2','cc1','dd'],['dd','cc1','B','dd2','dc','cc1']]}
 ];
 const BATCH_KEY={d:'dad',c:'cat',B:'boss'};
@@ -212,7 +208,6 @@ const SFX={
   win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.12,0,i*.13))},
   lose(){[440,370,311,262].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.18))},
   punch(){tone(160,.12,'square',.08,.5);tone(90,.1,'sine',.15,0,.03)},
-  fart(){const a=AC;if(!a||!soundOn)return;const t=a.currentTime,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain(),f=a.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(60,t+.5);l.frequency.value=28;lg.gain.value=30;l.connect(lg).connect(o.frequency);f.type='lowpass';f.frequency.value=500;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(f).connect(g).connect(a.destination);o.start(t);l.start(t);o.stop(t+.6);l.stop(t+.6)},
   wail(){const a=AC;if(!a||!soundOn)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';[[0,600],[.25,900],[.45,700],[.7,950],[1,650]].forEach(([d,f])=>o.frequency.linearRampToValueAtTime(f,t+d));g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.12,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.15)},
   toss(){tone(700,.07,'triangle',.05,1.6)},
   cannon(){tone(90,.3,'sawtooth',.16,.3);tone(60,.35,'sine',.25,.4,.02)},
@@ -221,27 +216,50 @@ const SFX={
   squeak(){tone(1300,.09,'sine',.07,.6);tone(1700,.06,'sine',.05,.7,.05)},
   joke(){tone(300,.15,'square',.06);tone(250,.15,'square',.06,0,.15);tone(200,.3,'square',.06,0,.3)}
 };
-// music: an original cozy holiday tune (celesta melody, warm pad, soft bells)
+// music: a shuffled jukebox of original tunes and traditional (public domain) carols
 let musicOn=true,musicTimer=null,mStep=0,mTime=0,master=null,noiseBuf=null;
-const BEAT=.46;
-const MEL=[[72,1.5],[69,.5],[72,1],[77,1],[76,1.5],[74,.5],[74,2],[70,1],[74,1],[77,1],[74,1],[72,3],[0,1],
-  [69,1],[72,1],[77,1.5],[76,.5],[76,1],[72,1],[69,2],[70,1.5],[72,.5],[74,1],[70,1],[72,2],[67,2],
-  [74,1.5],[72,.5],[74,1],[77,1],[77,1.5],[74,.5],[70,2],[72,1],[69,1],[72,1],[77,1],[76,3],[72,1],
-  [74,1.5],[72,.5],[70,1],[74,1],[72,1],[76,1],[79,1.5],[76,.5],[77,3],[72,1],[77,4]];
-const MSTART={};{let b=0;for(const [n,d] of MEL){if(n)MSTART[Math.round(b*2)]=[n,d];b+=d}}
-const CH=[[53,1],[50,0],[46,1],[48,1],[53,1],[45,0],[46,1],[48,1],[50,0],[46,1],[53,1],[48,1],[46,1],[48,1],[53,1],[53,1]];
+// mel: "midi beats" pairs (0 = rest); ch: one chord root per bar, m = minor; bpb: beats per bar
+const TUNES=[
+ {name:'Cozy',beat:.46,bpb:4,lead:'sine',drum:'bells',ch:'53 50m 46 48 53 45m 46 48 50m 46 53 48 46 48 53 53',
+  mel:'72 1.5,69 .5,72 1,77 1,76 1.5,74 .5,74 2,70 1,74 1,77 1,74 1,72 3,0 1,69 1,72 1,77 1.5,76 .5,76 1,72 1,69 2,70 1.5,72 .5,74 1,70 1,72 2,67 2,74 1.5,72 .5,74 1,77 1,77 1.5,74 .5,70 2,72 1,69 1,72 1,77 1,76 3,72 1,74 1.5,72 .5,70 1,74 1,72 1,76 1,79 1.5,76 .5,77 3,72 1,77 4'},
+ {name:'Jingle Bells',beat:.33,bpb:4,lead:'triangle',drum:'sleigh',ch:'48 48 48 48 53 48 50 43 48 48 48 48 53 48 43 48',
+  mel:'76 1,76 1,76 2,76 1,76 1,76 2,76 1,79 1,72 1.5,74 .5,76 4,77 1,77 1,77 1.5,77 .5,77 1,76 1,76 1,76 .5,76 .5,76 1,74 1,74 1,76 1,74 2,79 2,76 1,76 1,76 2,76 1,76 1,76 2,76 1,79 1,72 1.5,74 .5,76 4,77 1,77 1,77 1.5,77 .5,77 1,76 1,76 1,76 .5,76 .5,79 1,79 1,77 1,74 1,72 4'},
+ {name:'Honky-tonk',beat:.34,bpb:4,lead:'square',drum:'stomp',ch:'48 48 53 48 48 53 43 48 53 48 50 43 48 53 43 48',
+  mel:'67 .5,69 .5,72 .5,74 .5,76 1,72 1,75 .5,76 .5,79 1,76 .5,74 .5,72 1,77 .5,81 .5,77 .5,74 .5,72 1,69 1,72 .5,74 .5,76 .5,72 .5,67 2,67 .5,69 .5,72 .5,74 .5,76 1,79 1,81 .5,79 .5,77 .5,74 .5,77 1,81 1,79 .5,77 .5,74 .5,71 .5,74 1,67 1,72 1,76 .5,74 .5,72 2,81 1,81 .5,79 .5,77 1,72 1,79 1,79 .5,76 .5,72 2,78 .5,81 .5,78 .5,74 .5,78 1,81 1,79 2,74 .5,76 .5,77 .5,78 .5,79 1,76 .5,72 .5,74 1,76 1,77 1,74 .5,69 .5,72 1,74 1,71 .5,74 .5,79 .5,77 .5,76 .5,74 .5,71 1,72 3,0 1'},
+ {name:'Deck the Halls',beat:.36,bpb:4,lead:'triangle',drum:'sleigh',ch:'48 48 43 48 48 48 43 48 43 48 43 43 48 48 53 48',
+  mel:'79 1.5,77 .5,76 1,74 1,72 1,74 1,76 1,72 1,74 .5,76 .5,77 .5,74 .5,76 1.5,74 .5,72 1,71 1,72 2,79 1.5,77 .5,76 1,74 1,72 1,74 1,76 1,72 1,74 .5,76 .5,77 .5,74 .5,76 1.5,74 .5,72 1,71 1,72 2,74 1.5,76 .5,77 1,74 1,76 1.5,77 .5,79 1,74 1,76 .5,78 .5,79 1,81 .5,83 .5,84 1,83 1,81 1,79 2,79 1.5,77 .5,76 1,74 1,72 1,74 1,76 1,72 1,81 .5,81 .5,81 .5,81 .5,79 1.5,77 .5,76 1,74 1,72 2'},
+ {name:'Sneaky Dads',beat:.42,bpb:4,lead:'triangle',short:true,drum:'tick',ch:'45m 45m 50m 40 45m 53 40 45m',
+  mel:'69 .5,0 .5,72 .5,0 .5,76 .5,75 .5,76 1,69 .5,0 .5,72 .5,0 .5,74 .5,72 .5,71 1,74 .5,0 .5,77 .5,0 .5,81 .5,80 .5,81 1,80 .5,76 .5,74 .5,71 .5,68 1,0 1,69 .5,0 .5,72 .5,0 .5,76 .5,75 .5,76 1,77 .5,0 .5,76 .5,0 .5,74 .5,72 .5,69 1,71 .5,72 .5,74 .5,71 .5,68 1,76 1,69 1,76 .5,75 .5,69 1,0 1'},
+ {name:'We Wish You',beat:.36,bpb:3,lead:'sine',drum:'bells',ch:'48 48 53 50 43 52 45m 43 48 48 43 50 43 48 48 43 48',
+  mel:'0 2,67 1,72 1,72 .5,74 .5,72 .5,71 .5,69 1,69 1,69 1,74 1,74 .5,76 .5,74 .5,72 .5,71 1,67 1,67 1,76 1,76 .5,77 .5,76 .5,74 .5,72 1,69 1,67 .5,67 .5,69 1,74 1,71 1,72 2,67 1,72 1,72 1,72 1,71 2,71 1,72 1,71 1,69 1,67 2,74 1,76 1,74 1,72 1,79 1,67 1,67 .5,67 .5,69 1,74 1,71 1,72 3'},
+ {name:'God Rest Ye',beat:.36,bpb:4,lead:'triangle',drum:'stomp',boss:true,ch:'45m 45m 45m 53 45m 45m 45m 53 45m 50m 48 45m 43 48 45m 45m 50m 48 45m 45m',
+  mel:'0 3,69 1,69 1,76 1,76 1,74 1,72 1,71 1,69 1,67 1,69 1,71 1,72 1,74 1,76 3,69 1,69 1,76 1,76 1,74 1,72 1,71 1,69 1,67 1,69 1,71 1,72 1,74 1,76 3,76 1,77 1,74 1,76 1,77 1,79 1,81 1,76 1,74 1,72 1,69 1,71 1,72 1,74 2,72 1,74 1,76 2,77 1,76 1,76 1,74 1,72 1,71 1,69 2,72 .5,71 .5,69 1,74 2,72 1,74 1,76 1,77 1,79 1,81 1,76 1,74 1,72 1,71 1,69 4'}
+];
+for(const T of TUNES){T.ch=T.ch.split(' ').map(c=>[parseInt(c),c.endsWith('m')?0:1]);T.at={};let b=0;for(const x of T.mel.split(',')){const [n,d]=x.split(' ').map(Number);if(n)T.at[Math.round(b*2)]=[n,d];b+=d}T.beats=b;T.steps=T.ch.length*T.bpb*2}
+let tune=TUNES[0],nextT=null,tuneBag=[],mPass=0,mHeat=0;
+function drawTune(){if(!tuneBag.length){tuneBag=TUNES.filter(t=>t!==tune&&!t.boss);for(let i=tuneBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tuneBag[i],tuneBag[j]]=[tuneBag[j],tuneBag[i]]}}
+  const t=tuneBag.pop();return t===tune?drawTune():t}
+function waveTune(wave,boss){mHeat=wave;nextT=boss?TUNES.find(t=>t.boss):drawTune()}
 const mtof=m=>440*2**((m-69)/12);
 function mnote(f,t,dur,vol,type='sine',rel=.5){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0006,t+dur+rel);o.connect(g).connect(master);o.start(t);o.stop(t+dur+rel+.05)}
 function mpad(root,maj,t,dur){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(master);
   for(const iv of[0,maj?4:3,7,12]){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=mtof(root+12+iv);o.detune.value=(Math.random()-.5)*8;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.014,t+.5);g.gain.setValueAtTime(.014,t+dur-.1);g.gain.linearRampToValueAtTime(0,t+dur+.6);o.connect(g).connect(lp);o.start(t);o.stop(t+dur+.7)}}
 function mbell(t,v){if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const n=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();n.buffer=noiseBuf;hp.type='highpass';hp.frequency.value=8000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0006,t+.12);n.connect(hp).connect(g).connect(master);n.start(t);n.stop(t+.15)}
-function mschedule(){if(!AC||!musicOn)return;while(mTime<AC.currentTime+.5){const st=mStep%128,m=MSTART[st],bar=Math.floor(st/8),[root,maj]=CH[bar];
-  if(st%8===0)mpad(root,maj,mTime,BEAT*4);
-  if(st%4===0)mnote(mtof(st%8===0?root-12:root-5),mTime,BEAT*1.6,.05,'sine',.4);
-  if(m){mnote(mtof(m[0]),mTime,m[1]*BEAT*.5,.045,'sine',.9);mnote(mtof(m[0]+12),mTime,.05,.014,'sine',.5);mnote(mtof(m[0]+19),mTime,.03,.004,'sine',.3)}
-  if(st%4===2)mbell(mTime,.007);
-  mStep++;mTime+=BEAT/2}}
-function startMusic(){if(!musicOn||musicTimer||!ac())return;if(!master){master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}mTime=AC.currentTime+.15;mStep=0;mschedule();musicTimer=setInterval(mschedule,100)}
+function mkick(t,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.1);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0006,t+.16);o.connect(g).connect(master);o.start(t);o.stop(t+.18)}
+function mschedule(){if(!AC||!musicOn)return;
+  if(mTime<AC.currentTime-.3)mTime=AC.currentTime+.05;
+  while(mTime<AC.currentTime+.5){
+    if(mStep>=tune.steps){mStep=0;if(++mPass>=2&&!nextT&&!tune.boss)nextT=drawTune()}
+    if(nextT&&mStep%(tune.bpb*2)===0){tune=nextT;nextT=null;mStep=0;mPass=0}
+    const T=tune,B=T.beat*(1-.05*mHeat),spb=T.bpb*2,st=mStep,q=st%spb,m=T.at[st],[root,maj]=T.ch[Math.floor(st/spb)],on=q%2===0;
+    if(q===0&&!T.short)mpad(root,maj,mTime,B*T.bpb);
+    if(q===0||T.bpb===4&&q===4)mnote(mtof(q===0?root-12:root-5),mTime,T.short?B*.4:B*1.4,.05,'sine',T.short?.15:.35);
+    if(T.drum==='stomp'&&q%4===2)for(const iv of[0,maj?4:3,7])mnote(mtof(root+12+iv),mTime,.04,.012,'triangle',.1);
+    if(m){const sq=T.lead==='square',v=sq?.016:T.lead==='triangle'?.038:.045;mnote(mtof(m[0]),mTime,T.short?.06:m[1]*B*.5,v,T.lead,T.short||sq?.22:.7);mnote(mtof(m[0]+12),mTime,.05,.013,'sine',.4);if(!sq)mnote(mtof(m[0]+19),mTime,.03,.004,'sine',.3)}
+    if(T.drum==='bells'?q%4===2:T.drum==='sleigh'?true:T.drum==='stomp'?!on:on)mbell(mTime,T.drum==='sleigh'?(on?.014:.006):.009);
+    if(q===0&&(T.drum==='stomp'||mHeat>0)||q===4&&T.bpb===4&&(T.drum==='stomp'||mHeat>1))mkick(mTime,.09);
+    mStep++;mTime+=B/2}}
+function startMusic(){if(!musicOn||musicTimer||!ac())return;if(!master){master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}mTime=AC.currentTime+.15;mStep=0;mPass=0;mschedule();musicTimer=setInterval(mschedule,100)}
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
 function sfx(n){if(n==='pop'){const now=performance.now();if(now-lastPop<60)return;lastPop=now}SFX[n]&&SFX[n]()}
 
@@ -507,14 +525,6 @@ function drawTrap(T,x,y,s,t){
     rrp(-3.6,-17,7.2,6,2);fp(LG(-3,0,3,0,'#ff6b6b','#c92a3a'));rrp(-4.4,-12.4,8.8,2,1);fp('#a8202e',null);
     rrp(-4.5,-10,2,12,1);ctx.fillStyle='rgba(255,255,255,.7)';ctx.fill();
     ctx.restore();
-  }else if(k==='bounce'){
-    const sq=T.anim>0?Math.sin(T.anim/.4*Math.PI):0;
-    ell(0,0,26,4,'rgba(20,10,40,.22)');
-    ctx.save();ctx.translate(20+sq*3,-8+sq*4);rrp(0,-3.2,10,6.4,2.4);fp(LG(0,-3,0,3,'#ff8fb5','#c83d6d'));for(const rx of[3,6])line(rx,-3,rx,3,'rgba(120,20,60,.45)',.8);ctx.restore();
-    elp(0,-8+sq*4,22+sq*4,9-sq*5);fp(RG(0,-8+sq*4,24,'#ffb0cb','#e2477c'),'#9e2552',1.2);
-    ctx.strokeStyle='rgba(158,37,82,.35)';ctx.lineWidth=.8;elp(0,-7+sq*4,15+sq*3,5-sq*3);ctx.stroke();
-    gloss(-9,-12+sq*3,7,2.2,.6);
-    ctx.font='800 9px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(120,20,60,.35)';ctx.fillText('HA',.6,-7+sq*4);ctx.fillStyle='#fff';ctx.fillText('HA',0,-8+sq*4);
   }else if(k==='bubble'){
     const d=T.dir||1,rec=T.anim>0?-3:0;
     plate(-17,-15,14,30);
@@ -616,7 +626,7 @@ function drawTrap(T,x,y,s,t){
     else{ctx.globalAlpha=.35;ctx.save();ctx.translate(10,-9);ctx.scale(.95,.95);drawRocket(0,0,0,true);ctx.restore();ctx.globalAlpha=1}
     ctx.restore();
   }else if(k==='pillow'){/* drawn separately */}
-  const py={cannon:32,rocket:24,bubble:21,lullaby:27,glove:19,lego:27,honey:22,bounce:26,nut:86,dino:46}[k]||28;
+  const py={cannon:32,rocket:24,bubble:21,lullaby:27,glove:19,lego:27,honey:22,nut:86,dino:46}[k]||28;
   for(let i=0;i<lv-1;i++)lvlStar(-5+i*10,-py);
   ctx.restore();
 }
@@ -921,15 +931,14 @@ function newGame(li){
      ro:{d:0,x:0,y:0,seg:null,face:1,walk:false,dash:false,callCd:0},grabs:0,over:false,speed:1,paused:false,inc:0,banner:null,sel:null,shake:0,won:false};
   {const r=G.ro;r.d=dAtFloorX(F-1,dadX);const q=posAt(r.d);r.x=q.x;r.y=q.y;r.seg=q.seg;r.face=topEven?-1:1}
   closePop();buildBar();updateUI(true);YETI.st='idle';YETI.dur=0;YETI.sayT=0;YETI.chatT=6;
-  if(li===0)banner('Tap a glowing + to build a trap, then press Start wave!',false,6);
+  if(li===0)banner('Pick a weapon from the bar, then tap a + to place it!',false,6);
 }
 function banner(txt,roman,time=3){G.banner={txt,roman,t:time,max:time}}
 function startWave(){
   G.wave++;G.queue=[];
   for(const str of G.L.waves[G.wave]){const bt=parseBatch(str);bt.types.forEach((type,i)=>G.queue.push({type,f:bt.f,first:i===0,batch:bt,delay:i===bt.types.length-1?7.5:1.3}))}
   G.spawnT=2.2;G.waveFx=2;G.breakT=0;sfx('wave');yetiMood('roar',1.4,G.wave===0?'RAWR! Not on my roof!':pick(['RAWR!','Here they come!','Dads incoming!']));
-  const last=G.wave===G.L.waves.length-1;
-
+  waveTune(G.wave,G.L.foe==='boss'&&G.wave===G.L.waves.length-1);
   updateUI(true);
 }
 function spawn(type,ef=0){
@@ -945,11 +954,6 @@ function hurt(e,a){e.hp-=a;e.hit=.12}
 function part(o){G.parts.push(Object.assign({vx:0,vy:-30,life:1,max:1},o))}
 function popText(x,y,txt,col='#fff'){part({k:'text',x,y,txt,col,vy:-36,life:1.1,max:1.1})}
 function sparkle(x,y,n=10,col='#ffc94a'){for(let i=0;i<n;i++){const a=Math.random()*7,v=40+Math.random()*80;part({k:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col,life:.6,max:.6})}}
-function bounceEnemy(e){
-  const f=e.seg.floor;sparkle(e.x,e.y-10,6,'#fff');
-  if(f>0)e.d=dAtFloorX(f-1,e.x);else e.d=Math.max(0,e.d-160);
-  e.hop=.5;const p=posAt(e.d);e.x=p.x;e.y=p.y;e.seg=p.seg;popText(e.x,e.y-ENEMIES[e.type].bh*S,'PFFFT!','#9be36b');
-}
 const dadCD=()=>35-5*save.up.dad,E2=e=>ENEMIES[e.type],pick=a=>a[Math.floor(Math.random()*a.length)];
 function callCD(){return 25-3*save.up.dad}
 function callRoman(){if(!G||G.over||G.paused||!G.mom.carrier||G.ro.dash||G.ro.callCd>0)return;G.ro.dash=true;G.dad.say='Coming, Mommy!';G.dad.sayT=1.6;sfx('wave');updateUI(true)}
@@ -1008,7 +1012,6 @@ function update(dt){
         if(T.drop>0){T.drop-=dt;if(T.drop<=0){for(const e of near(50)){hurt(e,110*m);e.stun=Math.max(e.stun,E(e).boss?.3:.9);popText(e.x,e.y-E(e).bh*S-8,pick(['EWWW!','STINKY!','GROSS!']),'#9be36b')}for(let i=0;i<10;i++)part({k:'stink',x:T.x+(Math.random()-.5)*44,y:yF(T.f)-20*S,vx:(Math.random()-.5)*30,vy:-20-Math.random()*25,life:1.4,max:1.4});T.rest=.45;T.cd=3.4;G.shake=.15;sfx('thump');}}
         else if(T.cd<=0&&T.rest<=0&&near(26).length)T.drop=.22;
         break;
-      case'bounce':if(T.cd<=0){const ts=near(22,e=>!E(e).jumps&&!E(e).boss&&!e.carrying);if(ts.length){ts.forEach(bounceEnemy);T.cd=Math.max(1.8,5-T.lvl);T.anim=.4;sfx('fart');yetiMood('laugh',1.8,pick(['HA HA! Stinky!','Ewww! Hee hee!','Who did that?!']),.6);for(let i=0;i<10;i++)part({k:'stink',x:T.x+(Math.random()-.5)*20,y:yF(T.f)-6,vx:(Math.random()-.5)*90,vy:-10-Math.random()*30,life:1.1,max:1.1})}}break;
       case'nut':case'dino':{
         if(T.hit>0)T.hit-=dt;
         if(T.down>0){T.down-=dt;T.walk=false;if(T.down<=0){T.hp=T.max;sparkle(T.kind==='dino'?T.ux:T.x,yF(T.f)-30*S,8,'#fff');popText(T.kind==='dino'?T.ux:T.x,yF(T.f)-60*S,T.kind==='nut'?pick(['Ten-hut!','Back on duty!','Hup two!']):'RAWR!','#8fd3ff')}break}
@@ -1058,7 +1061,7 @@ function update(dt){
       else if(e.carrying){e.mv=-1;e.d-=sp*dt;if(e.d<=0){e.d=0;lose();}}
       else if(G.mom.loose&&Math.abs(e.d-G.mom.d)<10&&G.mom.daze<=.3)grabMom(e);
       else if(Math.abs(goal-e.d)>2){e.mv=Math.sign(goal-e.d);e.d=Math.max(0,Math.min(pathLen,e.d+e.mv*Math.min(Math.abs(goal-e.d),sp*dt)))}
-      else if(G.mom.home&&e.d>=pathLen-.5)grabMom(e);
+      else if(G.mom.home&&e.d>=pathLen-3)grabMom(e);
     }
     const p=posAt(e.d);e.x=p.x;e.y=p.y;e.seg=p.seg;
     const dir=Math.sign(p.seg.x2-p.seg.x1)||1;e.face=e.mv<0?-dir:dir;
@@ -1325,6 +1328,7 @@ cv.addEventListener('pointerdown',e=>{
   if(Math.abs(p.x-G.ro.x)<30&&p.y<G.ro.y&&p.y>G.ro.y-80*S){dadJoke();updateUI(true);return}
   const s=slotAt(p.x,p.y);if(!s){closePop();return}
   const L=G.sel?TRAPS[G.sel].layer:null,tk=L&&s.key+':'+L;
+  if(!L&&!G.traps[s.key+':floor']&&!G.traps[s.key+':wall']){closePop();popText(s.sl.x,yF(s.f)-FH*.42-24*S,'Pick a weapon first!','#ffd84a');bar.classList.remove('nudge');void bar.offsetWidth;bar.classList.add('nudge');return}
   if(!L||G.traps[tk]){openPop(s);return}
   closePop();place(s,G.sel);
 });
@@ -1342,9 +1346,8 @@ let popSlot=null;
 function openPop(s){
   if(!s)return;const slot=s.key;popKey=slot;popSlot=s;
   const ts=['floor','wall'].map(l=>[slot+':'+l,G.traps[slot+':'+l]]).filter(x=>x[1]);
-  const free=G.L.traps.filter(k=>!G.traps[slot+':'+TRAPS[k].layer]);
+  if(!ts.length){closePop();return}
   let h=ts.map(([k,T])=>{const uc=upCost(T);return `<div class="own"><img src="${icons[T.kind]}" alt=""><b>${TRAPS[T.kind].name}<small>Level ${T.lvl}</small></b></div><div class="prow">${T.lvl<3?`<button data-p="up" data-k="${k}" ${G.cookies<uc?'disabled':''}>Upgrade ${uc}</button>`:'<button disabled>Max level</button>'}<button data-p="sell" data-k="${k}">Sell +${Math.floor(T.spent/2)}</button></div>`}).join('');
-  if(free.length)h+=`<b class="ph">${ts.length?'Add another trap':'Build a trap'}</b><div class="picks">${free.map(k=>`<button class="pk" data-p="build" data-t="${k}" ${G.cookies<TRAPS[k].cost?'disabled':''} title="${TRAPS[k].desc}"><img src="${icons[k]}" alt=""><small>${TRAPS[k].name}</small><span>${TRAPS[k].cost}</span></button>`).join('')}</div>`;
   pop.innerHTML=h+'<button data-p="x" class="px" aria-label="Close">✕</button>';
   pop.hidden=false;
   const pw=pop.offsetWidth,ph=pop.offsetHeight,cw=cv.clientWidth;
@@ -1354,7 +1357,6 @@ function openPop(s){
 function closePop(){pop.hidden=true;popKey=null;popSlot=null}
 pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||!popKey)return;const k=b.dataset.k,T=k&&G.traps[k];
   if(b.dataset.p==='up'&&T){const c=upCost(T);if(G.cookies>=c&&T.lvl<3){G.cookies-=c;T.spent+=c;T.lvl++;if(TRAPS[T.kind].unit){T.max=UHP[T.kind]*(1+.5*(T.lvl-1));T.hp=T.max;T.down=0}sfx('place');sparkle(T.x,yF(T.f)-20,12);openPop(popSlot);updateUI(true)}}
-  else if(b.dataset.p==='build'){const s=popSlot;closePop();place(s,b.dataset.t)}
   else if(b.dataset.p==='sell'&&T){G.cookies+=Math.floor(T.spent/2);delete G.traps[k];const left=popSlot;closePop();openPop(left);updateUI(true)}
   else closePop()});
 document.addEventListener('keydown',e=>{
@@ -1409,7 +1411,7 @@ function frame(now){
 window.claude?.hot?.snapshot?.(()=>({save}));
 function start(){resize();buildIcons();syncToggles();showTitle();requestAnimationFrame(frame)}
 (document.fonts?document.fonts.load('600 16px Fredoka').catch(()=>{}):Promise.resolve()).finally(()=>window.claude?.hot?.ready?window.claude.hot.ready(start):start());
-window.__rr={icon:n=>{const c=document.createElement('canvas');c.width=c.height=n;const old=ctx;ctx=c.getContext('2d');const g=ctx.createLinearGradient(0,0,0,n);g.addColorStop(0,'#3d2766');g.addColorStop(1,'#d9577e');ctx.fillStyle=g;ctx.fillRect(0,0,n,n);const k=n/100;for(let i=0;i<14;i++)circ((i*37%100)*k,(i*23%60)*k,1.2*k,'rgba(255,255,255,.8)');ell(50*k,92*k,60*k,14*k,'#f4f7ff');drawRoman(50*k,96*k,1.3*k,{t:0,face:1,still:true});ctx=old;return c.toDataURL('image/png')},get G(){return G},newGame,startWave,LEVELS,TRAPS,setSpeed:n=>G&&(G.speed=n),get slots(){return slots},place:(f,i,k)=>{const sl=slots[f].find(q=>q.i===i);return sl&&place({f,sl,key:f+':'+i},k)},upCost,scr:(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+(x+OX)*scale,y:r.top+(y+OYT)*scale}},yF:f=>yF(f),get FH(){return FH},YETI,yetiMood,dAt:(f,x)=>dAtFloorX(f,x),get dadX(){return dadX},get F(){return F}};
+window.__rr={TUNES,get music(){return{name:tune.name,next:nextT&&nextT.name,heat:mHeat,ac:AC,master}},icon:n=>{const c=document.createElement('canvas');c.width=c.height=n;const old=ctx;ctx=c.getContext('2d');const g=ctx.createLinearGradient(0,0,0,n);g.addColorStop(0,'#3d2766');g.addColorStop(1,'#d9577e');ctx.fillStyle=g;ctx.fillRect(0,0,n,n);const k=n/100;for(let i=0;i<14;i++)circ((i*37%100)*k,(i*23%60)*k,1.2*k,'rgba(255,255,255,.8)');ell(50*k,92*k,60*k,14*k,'#f4f7ff');drawRoman(50*k,96*k,1.3*k,{t:0,face:1,still:true});ctx=old;return c.toDataURL('image/png')},get G(){return G},newGame,startWave,LEVELS,TRAPS,setSpeed:n=>G&&(G.speed=n),get slots(){return slots},place:(f,i,k)=>{const sl=slots[f].find(q=>q.i===i);return sl&&place({f,sl,key:f+':'+i},k)},upCost,scr:(x,y)=>{const r=cv.getBoundingClientRect();return{x:r.left+(x+OX)*scale,y:r.top+(y+OYT)*scale}},yF:f=>yF(f),get FH(){return FH},YETI,yetiMood,dAt:(f,x)=>dAtFloorX(f,x),get dadX(){return dadX},get F(){return F}};
 }
 </script>
 </body>
