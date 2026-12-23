@@ -137,7 +137,7 @@ body.menu #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1
 <script>
 {
 // ---------- constants & data ----------
-const W=960,H=480,GROUND=452,XL=56,XR=904,ST=60;
+const W=960,H=480,GROUND=452,CL=120,CR=840,XL=CL+40,XR=CR-40,ST=60;
 const TRAPS={
   lego:{name:'Lego bricks',cost:40,layer:'floor',desc:'MY FOOT! Hurts every dad who steps on it, extra on spilled milk.'},
   honey:{name:'Spilled milk',cost:45,layer:'floor',desc:'Slippery! Slows dads down, even when they are carrying Mommy.'},
@@ -160,16 +160,16 @@ const ENEMIES={
   boss:{name:'Big Dad',hp:2600,spd:14,reward:150,boss:true,ch:108,bh:128}
 };
 const LEVELS=[
-  {name:"Honey, I'm home!",floors:2,cookies:120,hpMul:1.5,traps:['lego','bubble','nut'],
+  {name:"Honey, I'm home!",floors:2,cookies:120,hpMul:1.8,traps:['lego','bubble','nut'],
    waves:[['dd','dd'],['dd','dd','dd'],['dd','dd','dd']]},
-  {name:'Here, kitty kitty',floors:3,cookies:140,hpMul:1.8,traps:['lego','honey','bubble','glove','nut','dino','cannon','rocket'],foe:'cat',
-   waves:[['dd','dd1'],['dc','dd1','cc'],['dd','dc1','dd','cc1']]},
-  {name:"Ricca's big leap",floors:3,cookies:180,hpMul:2,traps:['lego','honey','bubble','glove','pillow','nut','dino','cannon','rocket'],
-   waves:[['dc','dd1','cc'],['dd','cc1','dc','dd1'],['dc','cc1','dd','dc1','cc']]},
-  {name:'Dad and cat team',floors:4,cookies:220,hpMul:2.1,traps:['lego','honey','bubble','glove','pillow','lullaby','nut','dino','cannon','rocket'],
-   waves:[['dd','dc1','cc2'],['dc','dd2','cc1','dd'],['dd1','cc','dc2','dd','cc1']]},
-  {name:'Big Dad',floors:5,cookies:300,hpMul:2.2,traps:['lego','honey','bubble','glove','pillow','lullaby','nut','dino','cannon','rocket'],foe:'boss',
-   waves:[['dc','dd1','cc2'],['dd','dc2','cc1','dd'],['dd','cc1','B','dd2','dc','cc1']]}
+  {name:'Here, kitty kitty',floors:3,cookies:140,hpMul:2.5,traps:['lego','honey','bubble','glove','nut','dino','cannon','rocket'],foe:'cat',
+   waves:[['dd','dd1'],['dc','dd1','cc1'],['dd1','dc','dd1','cc1']]},
+  {name:"Ricca's big leap",floors:3,cookies:180,hpMul:3,traps:['lego','honey','bubble','glove','pillow','nut','dino','cannon','rocket'],
+   waves:[['dc','dd1','cc1'],['dd1','cc','dc1','dd2'],['dc1','cc2','dd','dc1','dd2']]},
+  {name:'Dad and cat team',floors:4,cookies:220,hpMul:3,traps:['lego','honey','bubble','glove','pillow','lullaby','nut','dino','cannon','rocket'],
+   waves:[['dd1','dc','cc2'],['dc1','dd2','cc1','dd2'],['dd1','cc2','dc3','dd','dc2']]},
+  {name:'Big Dad',floors:5,cookies:300,hpMul:3.5,traps:['lego','honey','bubble','glove','pillow','lullaby','nut','dino','cannon','rocket'],foe:'boss',
+   waves:[['dc1','dd2','cc3'],['dd2','dc1','cc3','dd2'],['dd1','cc3','B','dd2','dc3','cc2']]}
 ];
 const BATCH_KEY={d:'dad',c:'cat',B:'boss'};
 function parseBatch(str){const m=str.match(/^([a-zA-Z]+)(\d?)$/);return{types:[...m[1]].map(ch=>BATCH_KEY[ch]),f:+(m[2]||0)}}
@@ -236,7 +236,7 @@ const TUNES=[
   mel:'0 3,69 1,69 1,76 1,76 1,74 1,72 1,71 1,69 1,67 1,69 1,71 1,72 1,74 1,76 3,69 1,69 1,76 1,76 1,74 1,72 1,71 1,69 1,67 1,69 1,71 1,72 1,74 1,76 3,76 1,77 1,74 1,76 1,77 1,79 1,81 1,76 1,74 1,72 1,69 1,71 1,72 1,74 2,72 1,74 1,76 2,77 1,76 1,76 1,74 1,72 1,71 1,69 2,72 .5,71 .5,69 1,74 2,72 1,74 1,76 1,77 1,79 1,81 1,76 1,74 1,72 1,71 1,69 4'}
 ];
 for(const T of TUNES){T.ch=T.ch.split(' ').map(c=>[parseInt(c),c.endsWith('m')?0:1]);T.at={};let b=0;for(const x of T.mel.split(',')){const [n,d]=x.split(' ').map(Number);if(n)T.at[Math.round(b*2)]=[n,d];b+=d}T.beats=b;T.steps=T.ch.length*T.bpb*2}
-let tune=TUNES[0],nextT=null,tuneBag=[],mPass=0,mHeat=0;
+let tune=TUNES[0],nextT=null,tuneBag=[],mHeat=0;
 function drawTune(){if(!tuneBag.length){tuneBag=TUNES.filter(t=>t!==tune&&!t.boss);for(let i=tuneBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tuneBag[i],tuneBag[j]]=[tuneBag[j],tuneBag[i]]}}
   const t=tuneBag.pop();return t===tune?drawTune():t}
 function waveTune(wave,boss){mHeat=wave;nextT=boss?TUNES.find(t=>t.boss):drawTune()}
@@ -249,8 +249,8 @@ function mkick(t,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.
 function mschedule(){if(!AC||!musicOn)return;
   if(mTime<AC.currentTime-.3)mTime=AC.currentTime+.05;
   while(mTime<AC.currentTime+.5){
-    if(mStep>=tune.steps){mStep=0;if(++mPass>=2&&!nextT&&!tune.boss)nextT=drawTune()}
-    if(nextT&&mStep%(tune.bpb*2)===0){tune=nextT;nextT=null;mStep=0;mPass=0}
+    if(mStep>=tune.steps)mStep=0;
+    if(nextT&&mStep%(tune.bpb*2)===0){tune=nextT;nextT=null;mStep=0}
     const T=tune,B=T.beat*(1-.05*mHeat),spb=T.bpb*2,st=mStep,q=st%spb,m=T.at[st],[root,maj]=T.ch[Math.floor(st/spb)],on=q%2===0;
     if(q===0&&!T.short)mpad(root,maj,mTime,B*T.bpb);
     if(q===0||T.bpb===4&&q===4)mnote(mtof(q===0?root-12:root-5),mTime,T.short?B*.4:B*1.4,.05,'sine',T.short?.15:.35);
@@ -259,7 +259,7 @@ function mschedule(){if(!AC||!musicOn)return;
     if(T.drum==='bells'?q%4===2:T.drum==='sleigh'?true:T.drum==='stomp'?!on:on)mbell(mTime,T.drum==='sleigh'?(on?.014:.006):.009);
     if(q===0&&(T.drum==='stomp'||mHeat>0)||q===4&&T.bpb===4&&(T.drum==='stomp'||mHeat>1))mkick(mTime,.09);
     mStep++;mTime+=B/2}}
-function startMusic(){if(!musicOn||musicTimer||!ac())return;if(!master){master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}mTime=AC.currentTime+.15;mStep=0;mPass=0;mschedule();musicTimer=setInterval(mschedule,100)}
+function startMusic(){if(!musicOn||musicTimer||!ac())return;if(!master){master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}mTime=AC.currentTime+.15;mStep=0;mschedule();musicTimer=setInterval(mschedule,100)}
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
 function sfx(n){if(n==='pop'){const now=performance.now();if(now-lastPop<60)return;lastPop=now}SFX[n]&&SFX[n]()}
 
@@ -270,13 +270,13 @@ function resize(){const w=cv.clientWidth||960,h=cv.clientHeight||480;dpr=Math.mi
 const resizeObs=new ResizeObserver(resize);resizeObs.observe(cv);
 
 // ---------- layout ----------
-const NS=5,SX0=200,SDX=150;let F=3,FH=100,S=1,segs=[],pathLen=0,slots=[],momX=835,dadX=770,topY=100,topEven=true;
+const NS=4,SX0=245,SDX=150;let F=3,FH=100,S=1,segs=[],pathLen=0,slots=[],momX=835,dadX=770,topY=100,topEven=true;
 const yF=f=>GROUND-f*FH,wallY=f=>GROUND-f*FH-FH*.5,gloveY=f=>GROUND-f*FH-26*S;
 function setLayout(floors){
   F=floors;FH=Math.min(140,(GROUND-95)/F);S=FH/104;topY=yF(F-1)-FH;topEven=(F-1)%2===0;
   segs=[];let d=0;
   const add=(x1,y1,x2,y2,floor,stair)=>{const len=Math.hypot(x2-x1,y2-y1);segs.push({x1,y1,x2,y2,floor,stair,len,d0:d});d+=len};
-  for(let f=0;f<F;f++){const even=f%2===0,y=yF(f),sx=f===0?0:(even?XL:XR);
+  for(let f=0;f<F;f++){const even=f%2===0,y=yF(f),sx=f===0?CL-70:(even?XL:XR);
     if(f<F-1){const ex=even?XR-ST:XL+ST;add(sx,y,ex,y,f,false);add(ex,y,even?XR:XL,yF(f+1),f,true)}
     else{momX=even?XR-44:XL+44;add(sx,y,momX+(even?-36:36),y,f,false)}}
   pathLen=d;dadX=momX+(topEven?-52:52);
@@ -677,8 +677,9 @@ function drawBG(){
     for(let bx=10;bx>L0-60;bx-=52)sky.push([bx-46,46,90+r2()*120,(r2()*4)|0]);
     for(let bx=950;bx<L0+WW;bx+=52)sky.push([bx,46,90+r2()*120,(r2()*4)|0]);
     for(const s of sky)tw(...s);
+    ctx.save();ctx.translate(330,0);ctx.scale(1.45,1);
     // the "Batman" tower (AT&T style): slab with sloped lower wings, two tall pointed ears, gable between
-    {const side=OX>=96,bw=66,bx=side?Math.round(-OX/2-bw/2):530,bt=side?122:168,c=bx+bw/2,eh=112,
+    {const bw=66,bx=-33,bt=122,c=bx+bw/2,eh=112,
       g=ctx.createLinearGradient(bx-30,0,bx+bw+30,0);g.addColorStop(0,'#5a4c98');g.addColorStop(.45,'#3e3178');g.addColorStop(1,'#2a1f58');
       const wing='#33276a',glow='rgba(175,220,255,.85)';
     ctx.save();ctx.shadowColor='rgba(140,190,255,.45)';ctx.shadowBlur=22;
@@ -701,7 +702,8 @@ function drawBG(){
     // mullions + windows
     ctx.fillStyle='rgba(0,0,0,.18)';for(let x=bx+4;x<bx+bw;x+=6)ctx.fillRect(x,bt+4,1,GROUND-bt-4);
     for(let wy=bt+10;wy<GROUND-74;wy+=7)for(let wx=bx+2;wx<bx+bw-3;wx+=6)if((wx<c-10||wx>c+8||wy>bt+114)&&r()>.55)ctx.fillStyle='rgba(200,225,255,.6)',ctx.fillRect(wx,wy,3,3);
-    for(const ex of [bx+8,bx+bw-8]){circ(ex,bt-eh-1,6,'rgba(255,60,60,.3)');circ(ex,bt-eh-1,2.2,'#ff5a5a')}}}
+    for(const ex of [bx+8,bx+bw-8]){circ(ex,bt-eh-1,6,'rgba(255,60,60,.3)');circ(ex,bt-eh-1,2.2,'#ff5a5a')}}
+    ctx.restore()}
   // Broadway honky-tonks (street level, both sides)
   {const r3=rnd(23),bricks=['#7a3b34','#8a5a3c','#5b4a7a','#3f5a6e','#6e3550','#7c6a3a'],
      signs=[['HONKY TONK','#ff4fa3'],['LIVE MUSIC','#4fe3ff'],['BOOTS','#ffd84a'],['BBQ','#ff7a3a'],['COLD BEER','#7dff6a'],['GUITAR','#ff4fa3'],['DANCE','#4fe3ff']];let si=0;
@@ -715,8 +717,10 @@ function drawBG(){
      if(t==='GUITAR'||r3()<.3){const gx=x+18,gy=GROUND-h+22;ctx.strokeStyle=nc;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(gx,gy+8,6,7,0,0,7);ctx.stroke();ctx.beginPath();ctx.ellipse(gx,gy-1,4.5,5,0,0,7);ctx.stroke();line(gx,gy-5,gx,gy-18,nc,2)}
      ctx.restore();
      for(let lx=x+3;lx<x+w;lx+=7)circ(lx,GROUND-h-10+Math.sin(lx*.35)*1.5,1.6,['#ff6a6a','#ffd84a','#6aff8a','#6ac8ff'][((lx/7)|0)%4])};
-   for(let bx=1076;bx<L0+WW;){const w=78+r3()*26;tonk(bx,w,95+r3()*40);bx+=w+4}
+   for(let bx=16;bx<L0+WW;){const w=78+r3()*26;tonk(bx,w,95+r3()*40);bx+=w+4}
    for(let bx=12;bx>L0-10;){const w=78+r3()*26;tonk(bx-w,w,95+r3()*40);bx-=w+4}
+   // landmark scale: drawn at 954..1070, shown centred on x=600
+   ctx.save();ctx.translate(600-1012*1.75,GROUND*(1-1.75));ctx.scale(1.75,1.75);
    // Ryman-style red-brick tabernacle
    {const x0=954,w=116,brick='#9c3d30',dk='#7a2c23',trim='#e9dcc4',
       arch=(x,yb,ys,aw,fill)=>{ctx.beginPath();ctx.moveTo(x,yb);ctx.lineTo(x,ys);ctx.quadraticCurveTo(x,ys-aw*.55,x+aw/2,ys-aw*.85);ctx.quadraticCurveTo(x+aw,ys-aw*.55,x+aw,ys);ctx.lineTo(x+aw,yb);ctx.closePath();ctx.fillStyle=fill;ctx.fill()},
@@ -742,9 +746,10 @@ function drawBG(){
     ctx.fillStyle='rgba(255,210,140,.25)';ctx.fillRect(x0+w/2-26,GROUND-6,52,6);
     // wreath on the gable, it's Christmas
     ctx.strokeStyle='#2f8a4a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x0+w/2,GROUND-140,9,0,7);ctx.stroke();circ(x0+w/2,GROUND-131,2.5,'#e23a3a')}
+   ctx.restore();
    // giant neon guitar sign on a pole
-   {const gx=1124,gy=GROUND-205,pc='#ff4fa3',tc='#ffe36a';
-    line(gx,GROUND-140,gx,GROUND-96,'#6b6f80',4);line(gx-12,GROUND-96,gx+12,GROUND-96,'#6b6f80',3);
+   {const gx=904,gy=GROUND-215,pc='#ff4fa3',tc='#ffe36a';
+    line(gx,GROUND-150,gx,GROUND-96,'#6b6f80',4);line(gx-12,GROUND-96,gx+12,GROUND-96,'#6b6f80',3);
     ctx.save();ctx.shadowColor=pc;ctx.shadowBlur=14;
     ctx.fillStyle='rgba(30,16,48,.85)';ctx.beginPath();ctx.ellipse(gx,gy+42,30,26,0,0,7);ctx.ellipse(gx,gy+6,22,20,0,0,7);ctx.fill();
     ctx.strokeStyle=pc;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(gx,gy+42,30,26,0,.55,Math.PI*2-.55+Math.PI*0,false);ctx.stroke();
@@ -757,50 +762,42 @@ function drawBG(){
     ctx.fillStyle=tc;ctx.font='italic 700 12px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.save();ctx.translate(gx,gy+36);ctx.rotate(-.18);ctx.fillText('Nashville',0,0);ctx.restore();ctx.restore()}
    // street sign
-   line(1071,GROUND,1071,GROUND-62,'#9aa3b5',3);rr(1046,GROUND-72,50,14,3,'#1f7a46');ctx.fillStyle='#fff';ctx.font='700 9px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Broadway',1071,GROUND-65)}
+   line(30,GROUND,30,GROUND-62,'#9aa3b5',3);rr(5,GROUND-72,50,14,3,'#1f7a46');ctx.fillStyle='#fff';ctx.font='700 9px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Broadway',30,GROUND-65)}
   // ground
   // ground
   rr(L0,GROUND,WW,H-GROUND+OYB+4,0,'#3f2e2a');rr(L0,GROUND-3,WW,10,5,'#f4f7ff');for(let x=Math.floor(L0/46)*46;x<L0+WW;x+=46)ell(x+20,GROUND+2,26,5,'#ffffff');
   // castle shell
   const cTop=topY;
-  rr(16,cTop-6,928,GROUND-cTop+6,0,'#5d4a86');
+  rr(CL,cTop-6,CR-CL,14,0,'#5d4a86');
   // tower on mom side
   const tx=momX;rr(tx-56,cTop-48,112,52,0,'#5d4a86');
   for(let i=0;i<5;i++)rr(tx-56+i*24,cTop-60,14,14,2,'#5d4a86');
   poly([tx-64,cTop-58,tx,cTop-120>4?cTop-120:4,tx+64,cTop-58],'#d9577e');
   line(tx,Math.max(4,cTop-120),tx,Math.max(-14,cTop-140),'#ddd',2);
   // battlements
-  for(let x=18;x<936;x+=30){if(Math.abs(x+7-tx)<64)continue;rr(x,cTop-20,16,16,2,'#5d4a86');rr(x-1,cTop-23,18,6,3,'#f4f7ff')}rr(14,cTop-9,932,5,2.5,'#f4f7ff');
+  for(let x=CL+2;x<CR-8;x+=30){if(Math.abs(x+7-tx)<64)continue;rr(x,cTop-20,16,16,2,'#5d4a86');rr(x-1,cTop-23,18,6,3,'#f4f7ff')}rr(CL-2,cTop-9,CR-CL+4,5,2.5,'#f4f7ff');
   for(let i=0;i<5;i++)rr(tx-57+i*24,cTop-63,16,5,2.5,'#f4f7ff');
   // floors
   for(let f=0;f<F;f++){
     const y=yF(f),top=y-FH+8;
-    rr(30,top,900,FH-8,0,f%2?'#8a76ad':'#8f7cb3');
-    // bricks
-    ctx.strokeStyle='rgba(60,40,100,.18)';ctx.lineWidth=1;
-    for(let by=top+14;by<y;by+=14){ctx.beginPath();ctx.moveTo(30,by);ctx.lineTo(930,by);ctx.stroke();for(let bx=30+((by/14)%2)*20;bx<930;bx+=40){ctx.beginPath();ctx.moveTo(bx,by-14);ctx.lineTo(bx,by);ctx.stroke()}}
-    // windows
-    for(const wx of[300,480,660]){if(f===F-1&&Math.abs(wx-momX)<160)continue;const wh=Math.min(36,FH*.38),wy=top+FH*.14;rr(wx-12,wy,24,wh,[12,12,2,2],'#2a1c55');rr(wx-12,wy,24,wh,[12,12,2,2],'rgba(255,220,150,.08)');line(wx,wy+2,wx,wy+wh,'#5d4a86',2);circ(wx+5,wy+8,1.2,'#fff')}
-    // lamp glow
-    const lg=ctx.createRadialGradient(400,top+18,2,400,top+18,70);lg.addColorStop(0,'rgba(255,210,130,.35)');lg.addColorStop(1,'rgba(255,210,130,0)');ctx.fillStyle=lg;ctx.fillRect(330,top,140,FH);
-    circ(400,top+16,4,'#ffd98a');
-    if(!(f===F-1&&Math.abs(560-momX)<200)){const wy=top+FH*.42;for(let a=0;a<12;a++){const an=a/12*Math.PI*2;circ(560+Math.cos(an)*11,wy+Math.sin(an)*11,5,a%2?'#2e8b4f':'#3aa860')}circ(556,wy-6,1.8,'#e0283f');circ(565,wy+4,1.8,'#e0283f');circ(553,wy+7,1.8,'#e0283f');poly([560,wy+10,552,wy+16,552,wy+6],'#e0283f');poly([560,wy+10,568,wy+16,568,wy+6],'#e0283f');circ(560,wy+10,2.4,'#b81d33')}
+    rr(CL+14,top,CR-CL-28,FH-8,0,f%2?'rgba(150,132,196,.36)':'rgba(162,144,206,.36)');
+    rr(CL+14,top-8,CR-CL-28,8,0,'#5d4a86');
   }
   // planks with stair holes
   for(let f=0;f<=F;f++){const y=yF(f);let gap=null;if(f>0){const below=f-1;gap=below%2===0?[XR-ST,XR+2]:[XL-2,XL+ST]}
     const draw=(a,b)=>{rr(a,y,b-a,7,1,'#7a4b2e');rr(a,y,b-a,2,1,'#9c6a44')};
     if(f===F)continue;
-    if(gap){draw(30,gap[0]);draw(gap[1],930)}else draw(16,944)}
+    if(gap){draw(CL+14,gap[0]);draw(gap[1],CR-14)}else draw(CL,CR)}
   // side entrances: open doorway + ladder outside the wall
-  for(const f of (G?G.L.entries:[])||[]){const right=f%2===1,wx=right?930:16,y=yF(f),dh=Math.min(FH-10,70*Math.max(.8,S));
+  for(const f of (G?G.L.entries:[])||[]){const right=f%2===1,wx=right?CR-14:CL,y=yF(f),dh=Math.min(FH-10,70*Math.max(.8,S));
     rr(wx,y-dh,14,dh,[6,6,0,0],'#1d1238');rr(wx,y-2,14,3,1,'#7a4b2e');
-    const lx=right?946:2,top=y-dh*.35;
+    const lx=right?CR+2:CL-14,top=y-dh*.35;
     for(const rx of[lx,lx+12])rr(rx,top,3,GROUND-top,1.5,'#8a5a36');
     for(let ry=GROUND-8;ry>top+2;ry-=11)rr(lx,ry,15,2.6,1.2,'#a8744a')}
   // stairs
   for(const sg of segs){if(!sg.stair)continue;const n=6;for(let i=0;i<n;i++){const x=sg.x1+(sg.x2-sg.x1)*(i/n),w=(sg.x2-sg.x1)/n,yt=sg.y1+(sg.y2-sg.y1)*((i+1)/n);rr(Math.min(x,x+w),yt,Math.abs(w)+.5,sg.y1-yt,0,'#6b3f25');rr(Math.min(x,x+w),yt,Math.abs(w)+.5,3,0,'#a8754d')}}
   // door
-  rr(16,GROUND-62*Math.max(.8,S),14,62*Math.max(.8,S),0,'#2a1a14');
+  rr(CL,GROUND-62*Math.max(.8,S),14,62*Math.max(.8,S),0,'#2a1a14');
   // mom's room decor
   const my=yF(F-1);
   ell(momX,my-1,52,6,'#e76a97');ell(momX,my-1,40,4,'#ff9cc0');
@@ -812,7 +809,7 @@ function drawBG(){
    rr(-24,-11,12,11,1,'#e0283f');rr(-19,-11,2,11,0,'#ffc94a');rr(13,-9,11,9,1,'#2f6fd0');rr(18,-9,2,9,0,'#fff');rr(-6,-8,10,8,1,'#ff7aa8');
    ctx.restore()}
   // outer wall edges
-  rr(16,cTop-6,14,GROUND-cTop+6-62*Math.max(.8,S),0,'#4c3b72');rr(930,cTop-6,14,GROUND-cTop+6,0,'#4c3b72');
+  rr(CL,cTop-6,14,GROUND-cTop+6-62*Math.max(.8,S),0,'#4c3b72');rr(CR-14,cTop-6,14,GROUND-cTop+6,0,'#4c3b72');
   // flag
   const fy2=Math.max(-14,cTop-140);poly([momX,fy2,momX+(topEven?-24:24),fy2+7,momX,fy2+14],'#ff7aa8');
 }
@@ -838,7 +835,7 @@ function yetiTick(dt){
     if(!G)yetiMood('wave',1.6,pick(["Hi! I'm Snowy!","Let's play!","Brrr, cozy!"]));
     else if(!G.over&&YETI.st==='idle'){const busy=G.enemies.length>0;yetiMood(busy?'cheer':'wave',1.2,pick(busy?["Get 'em, Roman!","Not on my roof!","Go home, dads!","I see you, Dad!"]:["Build more traps!","Ready when you are!","I love this castle!"]),.8)}}
 }
-function yetiPos(){const cTop=topY,k=Math.max(.75,Math.min(1.2,(cTop+OYT-14)/108));return{x:momX>480?110+28*k:850-28*k,y:cTop-18,k}}
+function yetiPos(){const cTop=topY,k=Math.max(.75,Math.min(1.2,(cTop+OYT-14)/108));return{x:momX>480?CL+66+28*k:CR-66-28*k,y:cTop-18,k}}
 function drawYeti(t){
   const {x,y,k}=yetiPos(),st=YETI.st,a=YETI.t;
   let hop=0,shk=0,sw=Math.sin(t*3)*4,br=Math.sin(t*2.2)*.02;
@@ -948,9 +945,10 @@ function spawn(type,ef=0){
   G.enemies.push(e);
   if(E.boss){banner('Big Dad is here! "Date night, no excuses!"',true,4);G.shake=.4}
 }
-function entryX(f){return f===0?0:f%2?952:8}
+function entryX(f){return f===0?CL-70:f%2?CR+8:CL-8}
 function onFloor(e,f){return !e.seg.stair&&e.seg.floor===f&&e.hop<=0&&!(e.leap>0)}
-function hurt(e,a){e.hp-=a;e.hit=.12}
+// steady damage (standing on Lego, burning) passes dot=true so it doesn't hold the hit squash on
+function hurt(e,a,dot){e.hp-=a;if(!dot&&!(e.hitCd>0)){e.hit=.07;e.hitCd=.2}}
 function part(o){G.parts.push(Object.assign({vx:0,vy:-30,life:1,max:1},o))}
 function popText(x,y,txt,col='#fff'){part({k:'text',x,y,txt,col,vy:-36,life:1.1,max:1.1})}
 function sparkle(x,y,n=10,col='#ffc94a'){for(let i=0;i<n;i++){const a=Math.random()*7,v=40+Math.random()*80;part({k:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col,life:.6,max:.6})}}
@@ -995,7 +993,7 @@ function update(dt){
     if(G.queue.length){G.spawnT-=dt;if(G.spawnT<=0){const q=G.queue.shift();spawn(q.type,q.f);G.spawnT=q.delay}}
   }
   // positions & resets
-  for(const e of G.enemies){e.slowed=false;if(e.hop>0)e.hop-=dt;if(e.hit>0)e.hit-=dt;if(e.ouch>0)e.ouch-=dt;if(e.sayT>0)e.sayT-=dt;if(e.swing>0)e.swing-=dt;if(e.leap>0)e.leap-=dt}
+  for(const e of G.enemies){e.slowed=false;if(e.hop>0)e.hop-=dt;if(e.hit>0)e.hit-=dt;if(e.hitCd>0)e.hitCd-=dt;if(e.ouch>0)e.ouch-=dt;if(e.sayT>0)e.sayT-=dt;if(e.swing>0)e.swing-=dt;if(e.leap>0)e.leap-=dt}
   G.chat=(G.chat||2)-dt;if(G.chat<=0&&G.enemies.length){G.chat=10+Math.random()*6;const c=pick(G.enemies);if(!(c.stun>0||c.sleep>0||c.carrying)){c.say=ENEMIES[c.type].cat?pick(['Meow.','Mrrp?','Purrr...','*knocks over a cup*','Feed me!']):pick(Math.random()<.3?JOKES:DAD_CHAT);c.sayT=ENEMIES[c.type].cat?1.8:3}}
   // traps
   const PW=1+.1*save.up.tp,E=e=>ENEMIES[e.type];
@@ -1005,7 +1003,7 @@ function update(dt){
     T.cd=Math.max(0,T.cd-dt);T.anim=Math.max(0,T.anim-dt);if(T.rest>0)T.rest-=dt;
     const m=(1+.5*(T.lvl-1))*PW,near=(r,fl)=>nearT(T,r,fl);
     switch(T.kind){
-      case'lego':for(const e of near(28,e=>!E(e).legoImmune&&!E(e).jumps)){hurt(e,34*m*(e.slowed?1.7:1)*dt);if(e.lastLego!==T){e.lastLego=T;e.ouch=.6;popText(e.x,e.y-E(e).bh*S-8,E(e).cat?pick(['MEOW!','MRROW!','HISS!']):pick(['OUCH!','MY FOOT!','WHO LEFT THIS?!','OW OW OW!']),'#ffd84a')}}break;
+      case'lego':for(const e of near(28,e=>!E(e).legoImmune&&!E(e).jumps)){hurt(e,34*m*(e.slowed?1.7:1)*dt,true);if(e.lastLego!==T){e.lastLego=T;e.ouch=.6;popText(e.x,e.y-E(e).bh*S-8,E(e).cat?pick(['MEOW!','MRROW!','HISS!']):pick(['OUCH!','MY FOOT!','WHO LEFT THIS?!','OW OW OW!']),'#ffd84a')}}break;
       case'bubble':if(T.cd<=0){const ts=near(250);if(ts.length){ts.sort((a,b)=>Math.abs(a.x-T.x)-Math.abs(b.x-T.x));T.dir=Math.sign(ts[0].x-T.x)||T.dir;G.proj.push({x:T.x+T.dir*26*S,y:wallY(T.f),tg:ts[0],dmg:22*m,life:2});T.cd=.9;T.anim=.15;sfx('bubble')}}break;
       case'glove':if(T.cd<=0){const ts=near(48);if(ts.length){const tg=ts[0];T.dir=Math.sign(tg.x-T.x)||T.dir;for(const e of ts){hurt(e,18*m);popText(e.x,e.y-E(e).bh*S-8,'BONK!','#ffd84a');const k=E(e).boss?90:270;e.kbv=e.mv<0?k:-k;e.kb=.34;e.tumble=0;e.sleep=0}T.cd=Math.max(1.2,2.8-.4*T.lvl);T.anim=.3;sfx('punch');G.shake=.08}}break;
       case'pillow':
@@ -1108,7 +1106,7 @@ function update(dt){
       b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.random()<dt*50)part({k:'flame',x:b.x-b.vx*.03,y:b.y-b.vy*.03,vx:-b.vx*.2,vy:-b.vy*.2,life:.4,max:.4});
       if(b.life<=0||b.y>GROUND){b.done=true;boom(b.x,b.y,b.f,b.r,b.dmg,true)}}}
   G.fx=G.fx.filter(b=>!b.done);
-  for(const e of G.enemies)if(e.burn>0&&e.hp>0){e.burn-=dt;hurt(e,10*dt);if(Math.random()<dt*12)part({k:'flame',x:e.x+(Math.random()-.5)*14*S,y:e.y-(20+Math.random()*50)*S,vx:0,vy:-30,life:.4,max:.4})}
+  for(const e of G.enemies)if(e.burn>0&&e.hp>0){e.burn-=dt;hurt(e,10*dt,true);if(Math.random()<dt*12)part({k:'flame',x:e.x+(Math.random()-.5)*14*S,y:e.y-(20+Math.random()*50)*S,vx:0,vy:-30,life:.4,max:.4})}
   // deaths
   for(const e of G.enemies)if(e.hp<=0&&!e.dead){
     e.dead=true;const E=ENEMIES[e.type];yetiMood('cheer',1.1,pick(['Bye, Dad!','Yay Roman!','See ya!','Ha! Go home!']),.2);G.cookies+=E.reward;sparkle(e.x,e.y-20*S,E.boss?40:10,E.boss?'#ff7aa8':'#ffc94a');sfx('pop');
@@ -1139,10 +1137,10 @@ const flakes=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,r
 function drawLights(t){
   const cols=['#ff4d6d','#ffd84a','#4dd0ff','#7dff8a','#ff9cf0'];
   for(let f=0;f<F;f++){const y=yF(f)-FH+10;ctx.strokeStyle='rgba(30,60,30,.7)';ctx.lineWidth=1;ctx.beginPath();
-    for(let x=34;x<=926;x+=4){const yy=y+Math.abs(Math.sin((x-34)/67*Math.PI))*7;x===34?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke();
-    for(let i=0,x=51;x<924;x+=33,i++){const yy=y+Math.abs(Math.sin((x-34)/67*Math.PI))*7+3,on=.55+.45*Math.sin(t*3+i*1.7+f);ctx.globalAlpha=on;circ(x,yy,2.6,cols[(i+f)%5]);ctx.globalAlpha=on*.25;circ(x,yy,6,cols[(i+f)%5]);ctx.globalAlpha=1}}
+    for(let x=CL+16;x<=CR-16;x+=4){const yy=y+Math.abs(Math.sin((x-CL-16)/67*Math.PI))*7;x===CL+16?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke();
+    for(let i=0,x=CL+33;x<CR-18;x+=33,i++){const yy=y+Math.abs(Math.sin((x-CL-16)/67*Math.PI))*7+3,on=.55+.45*Math.sin(t*3+i*1.7+f);ctx.globalAlpha=on;circ(x,yy,2.6,cols[(i+f)%5]);ctx.globalAlpha=on*.25;circ(x,yy,6,cols[(i+f)%5]);ctx.globalAlpha=1}}
 }
-function drawSnow(dt){const L0=-OX,WW=W+2*OX;for(const fl of flakes){fl.y+=fl.v*dt;fl.x+=Math.sin(fl.p+fl.y/40)*.3;if(fl.y>H+OYB){fl.y=-OYT-4;fl.x=L0+Math.random()*WW}if(fl.x<L0-5||fl.x>L0+WW+5)fl.x=L0+Math.random()*WW;const inside=fl.x>16&&fl.x<944&&fl.y>topY-10&&fl.y<GROUND;if(!inside)circ(fl.x,fl.y,fl.r,'rgba(255,255,255,.85)')}}
+function drawSnow(dt){const L0=-OX,WW=W+2*OX;for(const fl of flakes){fl.y+=fl.v*dt;fl.x+=Math.sin(fl.p+fl.y/40)*.3;if(fl.y>H+OYB){fl.y=-OYT-4;fl.x=L0+Math.random()*WW}if(fl.x<L0-5||fl.x>L0+WW+5)fl.x=L0+Math.random()*WW;const inside=fl.x>CL&&fl.x<CR&&fl.y>topY-10&&fl.y<GROUND;if(!inside)circ(fl.x,fl.y,fl.r,'rgba(255,255,255,.85)')}}
 let snowDt=0;
 function render(){
   ensureBG();
@@ -1199,7 +1197,7 @@ function render(){
     if(e.kb>0)oy-=Math.sin(Math.PI*Math.min(1,e.tumble/.34))*14*S;
     ctx.save();ctx.translate(e.x,e.y+oy);
     if(e.kb>0)ctx.rotate(-e.face*Math.min(1,e.tumble/.34)*Math.PI*.5*Math.sin(Math.PI*Math.min(1,e.tumble/.34)));
-    if(e.hit>0)ctx.scale(1.1,.88);
+    if(e.hit>0){const k=Math.min(1,e.hit/.07);ctx.scale(1+.08*k,1-.1*k)}
     ctx.translate(-e.x,-e.y);drawToy(e,G.t);ctx.restore();
     const top=e.y+oy-E.bh*S;
     if(e.stun>0)for(let i=0;i<3;i++){const a=G.t*5+i*2.1;star(e.x+Math.cos(a)*12*S,top+6*S+Math.sin(a)*3*S,4*S)}
@@ -1232,7 +1230,7 @@ function render(){
   // incoming batch marker at its entrance
   if(!G.over&&G.queue.length&&G.queue[0].first&&G.spawnT<3.4){
     const q=G.queue[0],f=q.f,n=q.batch.types.length,pw=30+n*30,ph=34,right=f%2===1&&f>0;
-    const ax=f===0?34:right?918:42,px=right?ax-pw:ax,py=yF(f)-FH*.62-ph/2,pu=.5+.5*Math.sin(G.t*9);
+    const ax=f===0?CL+14:right?CR-26:CL+26,px=right?ax-pw:ax,py=yF(f)-FH*.62-ph/2,pu=.5+.5*Math.sin(G.t*9);
     ctx.globalAlpha=.85+.15*pu;rr(px,py,pw,ph,ph/2,'rgba(28,16,52,.92)');ctx.strokeStyle=`rgba(255,201,74,${.6+.4*pu})`;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(px,py,pw,ph,ph/2);ctx.stroke();
     circ(px+ph/2,py+ph/2,11,'#e0475d');ctx.fillStyle='#fff';ctx.font='800 16px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',px+ph/2,py+ph/2+1);
     q.batch.types.forEach((t,i)=>{const im=img(t==='cat'?'cat':'dadHead');if(im.complete)ctx.drawImage(im,px+ph-2+i*30,py+3,28,28)});
